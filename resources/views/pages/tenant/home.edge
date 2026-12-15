@@ -6,7 +6,7 @@
     <div class="panel">
       <p>Tenant n°{{ tenant.id }} — statut : {{ tenant.status }}</p>
       <p style="margin-top: 12px;">
-        @link({ href: `${tenantBase}/contact`, class: 'btn btn--primary btn--sm' })
+        @link({ route: `${routePrefix}.contact`, routeParams: { tenantId: tenant.id }, class: 'btn btn--primary btn--sm' })
           Nous contacter
         @end
       </p>

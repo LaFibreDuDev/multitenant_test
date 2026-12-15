@@ -8,14 +8,17 @@ import type { NextFn } from '@adonisjs/core/types/http'
  * - sur le domaine principal (appDomain), via l'id dans l'URL (/:tenantId/...)
  * - sur un domaine personnalisé, via l'hôte (le tenant doit être actif)
  *
- * `tenantBase` est le préfixe à utiliser pour construire les liens internes
- * (`/3` sur le domaine principal, chaîne vide sur un domaine personnalisé).
+ * `tenantBase` est le préfixe des URL (`/3` sur le domaine principal, chaîne vide
+ * sur un domaine personnalisé). Dans les vues, préférez les routes nommées :
+ * `urlFor(`${routePrefix}.contact`, { tenantId: tenant.id })` donne `/3/contact`
+ * ou `/contact` selon le domaine utilisé (`path.*` ou `custom.*`).
  */
 export default class TenantMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     const host = ctx.request.hostname()?.toLowerCase() ?? ''
+    const isMainDomain = host === appDomain
 
-    if (host === appDomain) {
+    if (isMainDomain) {
       ctx.tenant = await Tenant.findOrFail(ctx.params.tenantId)
       ctx.tenantBase = `/${ctx.tenant.id}`
     } else {
@@ -25,8 +28,13 @@ export default class TenantMiddleware {
       ctx.tenantBase = ''
     }
 
-    // Disponibles dans toutes les vues : `tenant` et `tenantBase`
-    ctx.view.share({ tenant: ctx.tenant, tenantBase: ctx.tenantBase })
+    // Disponibles dans toutes les vues. `routePrefix` est le préfixe des noms de routes
+    // du groupe utilisé (voir start/routes.ts) : 'path' ou 'custom'.
+    ctx.view.share({
+      tenant: ctx.tenant,
+      tenantBase: ctx.tenantBase,
+      routePrefix: isMainDomain ? 'path' : 'custom',
+    })
 
     return next()
   }

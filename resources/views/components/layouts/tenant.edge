@@ -1,12 +1,13 @@
 {{--
-  Layout du site public d'un tenant. Les variables `tenant` et `tenantBase`
-  sont partagées par TenantMiddleware. Construisez les liens internes avec
-  `tenantBase` pour qu'ils fonctionnent sur le domaine principal (/3/contact)
-  comme sur un domaine personnalisé (/contact).
+  Layout du site public d'un tenant. Les variables `tenant`, `tenantBase`
+  et `routePrefix` sont partagées par TenantMiddleware. Les liens internes
+  utilisent les routes nommées `${routePrefix}.<page>` (path.* ou custom.*) pour
+  fonctionner sur le domaine principal (/3/contact) comme sur un domaine
+  personnalisé (/contact).
 --}}
 @let(nav = [
-  { label: 'Accueil', path: '/' },
-  { label: 'Contact', path: '/contact' }
+  { label: 'Accueil', route: 'home' },
+  { label: 'Contact', route: 'contact' }
 ])
 @let(pageTitle = $props.get('title'))
 <!DOCTYPE html>
@@ -39,10 +40,11 @@
     <nav class="subnav">
       <div class="subnav__inner">
         @each(item in nav)
+          @let(itemHref = urlFor(`${routePrefix}.${item.route}`, { tenantId: tenant.id }))
           @link({
-            href: `${tenantBase}${item.path}`,
+            href: itemHref,
             class: 'subnav__item',
-            'aria-current': request.url() === `${tenantBase}${item.path}` ? 'page' : false
+            'aria-current': request.url() === itemHref ? 'page' : false
           })
             {{ item.label }}
           @end

@@ -6,7 +6,7 @@
     <div class="panel">
       <p>Le formulaire de contact arrive bientôt.</p>
       <p style="margin-top: 12px;">
-        @link({ href: `${tenantBase}/`, class: 'btn btn--secondary btn--sm' })
+        @link({ route: `${routePrefix}.home`, routeParams: { tenantId: tenant.id }, class: 'btn btn--secondary btn--sm' })
           Retour à l'accueil
         @end
       </p>
