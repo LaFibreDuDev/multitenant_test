@@ -77,6 +77,19 @@ export default class TenantsController {
    */
   async destroy({ params, response, session }: HttpContext) {
     const tenant = await Tenant.findOrFail(params.id)
+
+    // On supprime d'abord le domaine dans Dokploy : en cas d'échec, le tenant est conservé
+    // pour ne pas laisser de domaine orphelin.
+    if (tenant.dokployDomainId) {
+      try {
+        await deleteDomain(tenant.dokployDomainId)
+      } catch (error) {
+        if (!(error instanceof DokployError)) throw error
+        session.flash('error', `Suppression annulée : ${error.message}`)
+        return response.redirect().toRoute('tenant.list')
+      }
+    }
+
     await tenant.delete()
 
     session.flash('success', `Le tenant ${tenant.host} a été supprimé.`)
