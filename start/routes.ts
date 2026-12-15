@@ -30,6 +30,8 @@ router
       .group(() => {
         router.on('/dashboard').render('pages/dashboard').as('dashboard')
         router.get('/tenants', [controllers.Tenants, 'index']).as('tenant.list')
+        router.get('/tenants/new', [controllers.Tenants, 'create']).as('tenant.create')
+        router.post('/tenants', [controllers.Tenants, 'store']).as('tenant.store')
         router.post('logout', [controllers.Session, 'destroy'])
       })
       .use(middleware.auth())
