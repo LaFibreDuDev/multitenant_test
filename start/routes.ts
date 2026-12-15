@@ -14,7 +14,7 @@ import { appDomain } from '#config/app'
 
 router
   .group(() => {
-    router.on('/').render('pages/home').as('home')
+    router.on('/').render('pages/home').as('landing')
 
     router
       .group(() => {
