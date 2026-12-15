@@ -27,4 +27,10 @@ export default await Env.create(new URL('../', import.meta.url), {
 
   // Database
   DB_DATABASE: Env.schema.string(),
+
+  // Dokploy
+  DOKPLOY_URL: Env.schema.string.optional({ format: 'url', tld: false }),
+  DOKPLOY_API_KEY: Env.schema.secret.optional(),
+  DOKPLOY_APP_ID: Env.schema.string.optional(),
+  SERVER_IP: Env.schema.string.optional({ format: 'host' }),
 })

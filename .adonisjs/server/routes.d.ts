@@ -13,6 +13,7 @@ export type ScannedRoutes = {
     'tenant.list': { paramsTuple?: []; params?: {} }
     'tenant.create': { paramsTuple?: []; params?: {} }
     'tenant.store': { paramsTuple?: []; params?: {} }
+    'tenant.activate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'tenant.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
   }
@@ -36,6 +37,7 @@ export type ScannedRoutes = {
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
     'tenant.store': { paramsTuple?: []; params?: {} }
+    'tenant.activate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
   }
   DELETE: {

@@ -1,4 +1,5 @@
 import Tenant from '#models/tenant'
+import { createDomain, deleteDomain, DokployError } from '#services/dokploy_service'
 import { createTenantValidator } from '#validators/tenant'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -38,6 +39,36 @@ export default class TenantsController {
     })
 
     session.flash('success', `Le tenant ${host} a été créé.`)
+    response.redirect().toRoute('tenant.list')
+  }
+
+  /**
+   * Active le domaine du tenant dans Dokploy puis passe le tenant en « active »
+   */
+  async activate({ params, response, session }: HttpContext) {
+    const tenant = await Tenant.findOrFail(params.id)
+
+    if (tenant.status === 'active') {
+      session.flash('error', `Le tenant ${tenant.host} est déjà actif.`)
+      return response.redirect().toRoute('tenant.list')
+    }
+
+    try {
+      const domainId = await createDomain(tenant.host)
+      try {
+        tenant.merge({ dokployDomainId: domainId, status: 'active' })
+        await tenant.save()
+      } catch (error) {
+        // Évite un domaine orphelin dans Dokploy si la base n'a pas pu être mise à jour
+        await deleteDomain(domainId).catch(() => {})
+        throw error
+      }
+      session.flash('success', `Le domaine ${tenant.host} a été activé.`)
+    } catch (error) {
+      if (!(error instanceof DokployError)) throw error
+      session.flash('error', error.message)
+    }
+
     response.redirect().toRoute('tenant.list')
   }
 

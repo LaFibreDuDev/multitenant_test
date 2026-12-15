@@ -32,6 +32,9 @@ router
         router.get('/tenants', [controllers.Tenants, 'index']).as('tenant.list')
         router.get('/tenants/new', [controllers.Tenants, 'create']).as('tenant.create')
         router.post('/tenants', [controllers.Tenants, 'store']).as('tenant.store')
+        router
+          .post('/tenants/:id/activate', [controllers.Tenants, 'activate'])
+          .as('tenant.activate')
         router.delete('/tenants/:id', [controllers.Tenants, 'destroy']).as('tenant.destroy')
         router.post('logout', [controllers.Session, 'destroy'])
       })
