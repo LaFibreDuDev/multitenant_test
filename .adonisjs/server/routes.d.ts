@@ -13,6 +13,7 @@ export type ScannedRoutes = {
     'tenant.list': { paramsTuple?: []; params?: {} }
     'tenant.create': { paramsTuple?: []; params?: {} }
     'tenant.store': { paramsTuple?: []; params?: {} }
+    'tenant.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'session.destroy': { paramsTuple?: []; params?: {} }
   }
   GET: {
@@ -38,6 +39,7 @@ export type ScannedRoutes = {
     'session.destroy': { paramsTuple?: []; params?: {} }
   }
   DELETE: {
+    'tenant.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

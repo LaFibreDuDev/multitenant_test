@@ -40,4 +40,15 @@ export default class TenantsController {
     session.flash('success', `Le tenant ${host} a été créé.`)
     response.redirect().toRoute('tenant.list')
   }
+
+  /**
+   * Supprime un tenant
+   */
+  async destroy({ params, response, session }: HttpContext) {
+    const tenant = await Tenant.findOrFail(params.id)
+    await tenant.delete()
+
+    session.flash('success', `Le tenant ${tenant.host} a été supprimé.`)
+    response.redirect().toRoute('tenant.list')
+  }
 }

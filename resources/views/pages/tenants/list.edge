@@ -91,6 +91,19 @@
                       @svg('lucide:settings', { width: 14, height: 14 })
                       Gérer
                     @end
+                    @form({
+                      route: 'tenant.destroy',
+                      routeParams: { id: tenant.id },
+                      method: 'DELETE',
+                      style: 'display: inline;',
+                      'x-data': '',
+                      'x-on:submit': `if (!confirm('Supprimer le tenant ${tenant.host} ?')) $event.preventDefault()`
+                    })
+                      @button({ type: 'submit', variant: 'ghost', size: 'sm', title: 'Supprimer' })
+                        @svg('lucide:trash-2', { width: 14, height: 14 })
+                        Supprimer
+                      @end
+                    @end
                   </div>
                 </td>
               </tr>
