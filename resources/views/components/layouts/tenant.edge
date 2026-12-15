@@ -1,0 +1,55 @@
+{{--
+  Layout du site public d'un tenant. Les variables `tenant` et `tenantBase`
+  sont partagées par TenantMiddleware. Construisez les liens internes avec
+  `tenantBase` pour qu'ils fonctionnent sur le domaine principal (/3/contact)
+  comme sur un domaine personnalisé (/contact).
+--}}
+@let(nav = [
+  { label: 'Accueil', path: '/' },
+  { label: 'Contact', path: '/contact' }
+])
+@let(pageTitle = $props.get('title'))
+<!DOCTYPE html>
+<html
+  lang="fr"
+  data-theme="{{
+    request.plainCookie('app_theme', {
+      defaultValue: 'light',
+      encoded: false,
+    })
+  }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ pageTitle ? `${pageTitle} - ${tenant.host}` : tenant.host }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('dumper')
+  </head>
+  <body>
+    <header class="header header--bar">
+      <div class="header__inner">
+        <strong>{{ tenant.host }}</strong>
+        <div class="header__right">
+          @!themeToggle()
+        </div>
+      </div>
+    </header>
+
+    <nav class="subnav">
+      <div class="subnav__inner">
+        @each(item in nav)
+          @link({
+            href: `${tenantBase}${item.path}`,
+            class: 'subnav__item',
+            'aria-current': request.url() === `${tenantBase}${item.path}` ? 'page' : false
+          })
+            {{ item.label }}
+          @end
+        @end
+      </div>
+    </nav>
+
+    <div class="app-main">{{{ await $slots.main() }}}</div>
+  </body>
+</html>

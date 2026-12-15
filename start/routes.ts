@@ -12,9 +12,22 @@ import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 import { appDomain } from '#config/app'
 
+const pagesTenant = () => {
+  router.get('/', [controllers.Home, 'index']).as('home')
+  router.get('/contact', [controllers.Contact, 'index']).as('contact')
+}
+
 router
   .group(() => {
     router.on('/').render('pages/home').as('landing')
+
+    // Sites des tenants sur le domaine principal : /3, /3/contact...
+    router
+      .group(pagesTenant)
+      .prefix('/:tenantId')
+      .where('tenantId', router.matchers.number())
+      .use(middleware.tenant())
+      .as('path')
 
     router
       .group(() => {
@@ -41,3 +54,6 @@ router
       .use(middleware.auth())
   })
   .domain(appDomain)
+
+// tous les autres domaines : client.fr/...
+router.group(pagesTenant).use(middleware.tenant()).as('custom')

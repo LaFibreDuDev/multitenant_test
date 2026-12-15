@@ -4,7 +4,11 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'custom.home': { paramsTuple?: []; params?: {} }
+    'custom.contact': { paramsTuple?: []; params?: {} }
     'landing': { paramsTuple?: []; params?: {} }
+    'path.home': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'path.contact': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
@@ -18,7 +22,11 @@ export type ScannedRoutes = {
     'session.destroy': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'custom.home': { paramsTuple?: []; params?: {} }
+    'custom.contact': { paramsTuple?: []; params?: {} }
     'landing': { paramsTuple?: []; params?: {} }
+    'path.home': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'path.contact': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
@@ -26,7 +34,11 @@ export type ScannedRoutes = {
     'tenant.create': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'custom.home': { paramsTuple?: []; params?: {} }
+    'custom.contact': { paramsTuple?: []; params?: {} }
     'landing': { paramsTuple?: []; params?: {} }
+    'path.home': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
+    'path.contact': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
