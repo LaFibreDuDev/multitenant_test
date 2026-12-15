@@ -1,0 +1,103 @@
+{{--
+  Liste des tenants. Les données viennent de TenantsController.index
+  (variable `tenants`).
+--}}
+@let(activeCount = tenants.filter((t) => t.status === 'active').length)
+@let(pendingCount = tenants.filter((t) => t.status === 'pending').length)
+
+@layouts.app({ title: 'Tenants' })
+  @page({
+    title: 'Liste des tenants',
+    description: `${tenants.length} tenants · ${activeCount} actifs · ${pendingCount} en attente`
+  })
+    @slot('actions')
+      @button({ type: 'button', variant: 'primary', size: 'sm' })
+        @svg('lucide:plus', { width: 15, height: 15 })
+        Nouveau tenant
+      @end
+    @end
+
+    @if(pendingCount > 0)
+      <div class="flash-container">
+        @alert.root({ variant: 'destructive' })
+          @!alert.title({ text: 'Domaines en attente' })
+          @!alert.description({ text: `${pendingCount} tenant(s) n'ont pas encore de domaine configuré dans Dokploy.` })
+        @end
+      </div>
+    @end
+
+    @section({
+      title: 'Tous les tenants',
+      description: 'Un tenant correspond à un hôte (domaine) déployé via Dokploy.'
+    })
+      <div class="panel" style="padding: 0; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+          <thead>
+            <tr class="tag" style="border-bottom: 1px solid var(--line);">
+              <th style="padding: 12px 16px; font-weight: 500;">Tenant</th>
+              <th style="padding: 12px 16px; font-weight: 500;">Statut</th>
+              <th style="padding: 12px 16px; font-weight: 500;">Domaine Dokploy</th>
+              <th style="padding: 12px 16px; font-weight: 500;">Créé le</th>
+              <th style="padding: 12px 16px;"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(tenant in tenants)
+              <tr style="border-bottom: 1px solid var(--line);">
+                <td style="padding: 12px 16px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    @!avatar({
+                      initials: tenant.host.slice(0, 2),
+                      style: 'display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--line); font-size: 12px; font-weight: 560;'
+                    })
+                    <div>
+                      @link({ href: `https://${tenant.host}`, target: '_blank', rel: 'noopener' })
+                        {{ tenant.host }}
+                      @end
+                      <div class="tag">ID {{ tenant.id }} · tenant #{{ tenant.tenantId }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td style="padding: 12px 16px;">
+                  @if(tenant.status === 'active')
+                    <span class="tag" style="color: var(--ink);">● Actif</span>
+                  @else
+                    <span class="tag">○ En attente</span>
+                  @end
+                </td>
+                <td style="padding: 12px 16px;">
+                  @if(tenant.dokployDomainId)
+                    <span class="mono">{{ tenant.dokployDomainId }}</span>
+                  @else
+                    <span class="tag">Non configuré</span>
+                  @end
+                </td>
+                <td style="padding: 12px 16px;">{{ tenant.createdAt ? tenant.createdAt.setLocale('fr').toFormat('dd LLL yyyy') : '—' }}</td>
+                <td style="padding: 12px 16px; text-align: right;">
+                  <div style="display: inline-flex; align-items: center; gap: 8px;">
+                    @if(tenant.status === 'pending')
+                      @button({
+                        type: 'button',
+                        variant: 'primary',
+                        size: 'sm',
+                        'data-tenant-id': tenant.id,
+                        'data-host': tenant.host
+                      })
+                        @svg('lucide:globe', { width: 14, height: 14 })
+                        Activer le domaine
+                      @end
+                    @end
+                    @button({ type: 'button', variant: 'ghost', size: 'sm' })
+                      @svg('lucide:settings', { width: 14, height: 14 })
+                      Gérer
+                    @end
+                  </div>
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    @end
+  @end
+@end
