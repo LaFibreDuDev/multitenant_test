@@ -1,6 +1,7 @@
 import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/core/http'
+import proxyAddr from 'proxy-addr'
 
 /**
  * The app URL can be used in various places where you want to create absolute
@@ -8,6 +9,7 @@ import { defineConfig } from '@adonisjs/core/http'
  * use absolute URLs.
  */
 export const appUrl = env.get('APP_URL')
+export const appDomain = new URL(appUrl).hostname
 
 /**
  * The configuration settings used by the HTTP server
@@ -31,6 +33,13 @@ export const http = defineConfig({
    * from anywhere inside your application.
    */
   useAsyncLocalStorage: false,
+
+  /**
+   * Trust the loopback address and private IP ranges.
+   * This is safe for most deployment scenarios where your
+   * proxy runs on the same machine or private network.
+   */
+  trustProxy: proxyAddr.compile(['loopback', 'uniquelocal']),
 
   router: {
     matcher: 'tree',

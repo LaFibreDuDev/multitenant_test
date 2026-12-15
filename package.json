@@ -48,6 +48,7 @@
     "@types/alpinejs": "^3.17.0",
     "@types/luxon": "^3.7.6",
     "@types/node": "~26.6.11",
+    "@types/proxy-addr": "^2.0.3",
     "alpinejs": "^3.17.5",
     "eslint": "^10.15.0",
     "hot-hook": "^1.1.0",
@@ -73,6 +74,7 @@
     "edge-iconify": "^2.0.2",
     "edge.js": "^6.5.1",
     "luxon": "^3.7.2",
+    "proxy-addr": "^2.0.8",
     "reflect-metadata": "^0.2.2"
   },
   "hotHook": {
