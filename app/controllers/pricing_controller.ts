@@ -1,6 +1,6 @@
 import Plan from '#models/plan'
 import { currentSubscription } from '#services/subscription_service'
-import env from '#start/env'
+import { isTestPayment } from '#services/stripe_service'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
@@ -12,8 +12,7 @@ export default class PricingController {
     const freeMonths = Math.max(0, ...plans.map((plan) => plan.freeMonths))
     const customer = auth.use('customer').user
     const subscription = customer ? await currentSubscription(customer.id) : null
-    // Avec une clé de test, la page annonce qu'aucune somme n'est débitée
-    const testPayment = /_test_/.test(env.get('STRIPE_SECRET_KEY')?.release() ?? '')
+    const testPayment = isTestPayment()
 
     return view.render('pages/pricing', { plans, freeMonths, subscription, testPayment })
   }

@@ -15,6 +15,15 @@ test.group('Page d’accueil', (group) => {
     response.assertTextIncludes('href="/tarifs"')
   })
 
+  test('annonce que la mise en ligne demande une offre payante', async ({ client }) => {
+    const response = await client.get('/')
+
+    response.assertTextIncludes('Essayer gratuitement')
+    response.assertTextIncludes('avec l’offre Solo ou Pro')
+    // La clé des tests est une clé de test
+    response.assertTextIncludes('Les paiements sont fictifs')
+  })
+
   test('mène un client connecté à ses sites', async ({ client, assert }) => {
     const customer = await createCustomer()
 

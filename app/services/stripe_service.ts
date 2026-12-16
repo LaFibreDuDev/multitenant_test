@@ -30,3 +30,11 @@ export const stripe = {
 export function isLiveMode() {
   return /^(sk|rk)_live_/.test(secretKey())
 }
+
+/**
+ * Vrai avec une clé de test : les pages publiques annoncent alors qu'aucune
+ * somme n'est débitée. Faux sans clé.
+ */
+export function isTestPayment() {
+  return /_test_/.test(env.get('STRIPE_SECRET_KEY')?.release() ?? '')
+}

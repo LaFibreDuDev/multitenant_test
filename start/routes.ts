@@ -11,6 +11,7 @@ import { middleware } from '#start/kernel'
 import { controllers } from '#generated/controllers'
 import router from '@adonisjs/core/services/router'
 import { appDomain } from '#config/app'
+import { isTestPayment } from '#services/stripe_service'
 
 const pagesTenant = () => {
   router.get('/', [controllers.Home, 'index']).as('home')
@@ -19,7 +20,9 @@ const pagesTenant = () => {
 
 router
   .group(() => {
-    router.on('/').render('pages/home').as('landing')
+    router
+      .get('/', ({ view }) => view.render('pages/home', { testPayment: isTestPayment() }))
+      .as('landing')
     router.get('/tarifs', [controllers.Pricing, 'index']).as('pricing')
 
     // Sites des tenants sur le domaine principal : /3, /3/contact...

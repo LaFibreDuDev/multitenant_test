@@ -752,7 +752,12 @@ input {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin: 28px 0 36px;
+  margin: 28px 0 12px;
+}
+.landing__hint {
+  margin-bottom: 32px;
+  color: var(--muted);
+  font-size: 13.5px;
 }
 .browser {
   min-width: 0;
@@ -889,6 +894,10 @@ input {
 .dns dd + dd {
   font-family: var(--sans);
   color: var(--muted);
+}
+.step__body a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .landing__note {
   margin-top: 48px;

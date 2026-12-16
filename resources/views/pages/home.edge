@@ -1,6 +1,7 @@
 {{--
   Page d'accueil de la plateforme. Le domaine saisi par le visiteur alimente
   l'aperçu et les enregistrements DNS (composant Alpine `domainPreview`).
+  Variable `testPayment`.
 --}}
 @let(isCustomer = auth?.use('customer').isAuthenticated)
 
@@ -19,12 +20,16 @@
             route: isCustomer ? 'sites.index' : 'new_account.create',
             class: 'btn btn--primary'
           })
-            {{ isCustomer ? 'Voir mes sites' : 'Créer mon site' }}
+            {{ isCustomer ? 'Voir mes sites' : 'Essayer gratuitement' }}
           @end
           @link({ route: 'pricing', class: 'btn btn--secondary' })
             Voir les tarifs
           @end
         </div>
+
+        <p class="landing__hint">
+          Aperçu gratuit. Mise en ligne sur votre domaine avec l’offre Solo ou Pro.
+        </p>
 
         @field.root({ name: 'domaine' })
           @!field.label({ text: 'Essayez avec votre nom de domaine' })
@@ -63,7 +68,8 @@
         @end
         @landing.step({ title: 'Activez votre site' })
           <p>
-            Un clic vérifie que le domaine est bien le vôtre, puis met le site en ligne avec son
+            Avec
+            <a href="{{ urlFor('pricing') }}">l'offre Solo ou Pro</a>, un clic vérifie que le domaine est bien le vôtre, puis met le site en ligne avec son
             certificat.
           </p>
         @end
@@ -73,6 +79,9 @@
     <p class="landing__note">
       Ce projet est une démonstration du multitenant : un client crée et active son nom de domaine
       depuis son espace.
+      @if(testPayment)
+        Les paiements sont fictifs : aucune somme n’est débitée.
+      @end
     </p>
   </main>
 @end
