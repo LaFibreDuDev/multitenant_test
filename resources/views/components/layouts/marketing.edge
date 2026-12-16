@@ -1,6 +1,7 @@
+@let(pageTitle = $props.get('title'))
 <!DOCTYPE html>
 <html
-  lang="en-us"
+  lang="fr"
   data-theme="{{
     request.plainCookie('app_theme', {
       defaultValue: 'light',
@@ -11,7 +12,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AdonisJS — Starter Kit</title>
+    <title>{{ pageTitle ? `${pageTitle} - Multitenant` : 'Multitenant - Votre site, à votre adresse' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('dumper')
   </head>
@@ -34,10 +35,10 @@
             @end
           @else
             @link({ route: 'session.create', class: 'btn btn--ghost btn--sm' })
-              Sign in
+              Se connecter
             @end
             @link({ route: 'new_account.create', class: 'btn btn--primary btn--sm' })
-              Get started
+              Créer un compte
             @end
           @end
         </div>

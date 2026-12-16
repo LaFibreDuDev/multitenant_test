@@ -32,4 +32,18 @@ Alpine.data('themeToggle', function () {
   }
 })
 
+Alpine.data('domainPreview', function () {
+  return {
+    saisie: '',
+    get domaine() {
+      const hote = this.saisie
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/\/.*$/, '')
+      return hote || 'votre-entreprise.fr'
+    },
+  }
+})
+
 Alpine.start()

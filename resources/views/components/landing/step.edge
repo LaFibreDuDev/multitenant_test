@@ -1,0 +1,9 @@
+{{--
+  Une étape de la mise en ligne. Le slot principal complète l'explication.
+
+  @landing.step({ title: 'Déclarez votre domaine' })
+--}}
+<li class="step">
+  <h3 class="step__title">{{ $props.get('title') }}</h3>
+  <div class="step__body">{{{ await $slots.main() }}}</div>
+</li>

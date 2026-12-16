@@ -31,7 +31,7 @@
 ])
 @let(isCustomer = auth?.use('customer').isAuthenticated)
 
-@layouts.marketing()
+@layouts.marketing({ title: 'Tarifs' })
   <main class="pricing">
     @page({
       title: 'Tarifs',

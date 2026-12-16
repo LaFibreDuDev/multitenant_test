@@ -1,0 +1,21 @@
+{{--
+  Aperçu d'un site dans un navigateur. L'adresse suit `domaine`, fourni par le
+  composant Alpine `domainPreview` d'un parent.
+--}}
+<figure class="browser" aria-label="Aperçu de votre site à votre adresse">
+  <div class="browser__bar">
+    <span class="browser__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="browser__address mono">
+      @svg('lucide:lock', { width: 13, height: 13 })
+      <span x-text="'https://' + domaine">https://votre-entreprise.fr</span>
+    </span>
+  </div>
+  <div class="browser__page">
+    <p class="browser__nav"><span>Accueil</span><span>Contact</span></p>
+    <p class="browser__title">
+      Bienvenue sur <span x-text="domaine">votre-entreprise.fr</span>
+    </p>
+    <span class="browser__line" aria-hidden="true"></span>
+    <span class="browser__line browser__line--short" aria-hidden="true"></span>
+  </div>
+</figure>
