@@ -18,7 +18,7 @@ export default class AdminCreate extends BaseCommand {
     const { default: User } = await import('#models/user')
     const { createAdminValidator } = await import('#validators/user')
 
-    const email = await this.prompt.ask('Email')
+    const email = await this.prompt.ask('Adresse e-mail')
     const password = await this.prompt.secure('Mot de passe')
 
     const [error, data] = await createAdminValidator.tryValidate({ email, password })

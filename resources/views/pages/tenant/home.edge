@@ -1,10 +1,10 @@
 @layouts.tenant({ title: 'Accueil' })
   @page({
     title: `Bienvenue sur ${tenant.host}`,
-    description: 'Page d\'accueil du site de ce tenant.'
+    description: 'Page d\'accueil de ce site.'
   })
     <div class="panel">
-      <p>Tenant n°{{ tenant.id }} — statut : {{ tenant.status }}</p>
+      <p>Site n°{{ tenant.id }} — statut : {{ tenant.status === 'active' ? 'actif' : 'en attente' }}</p>
       <p style="margin-top: 12px;">
         @link({ route: `${routePrefix}.contact`, routeParams: { tenantId: tenant.id }, class: 'btn btn--primary btn--sm' })
           Nous contacter

@@ -1,8 +1,8 @@
 {{-- Formulaire de création d'un tenant (TenantsController.create / store). --}}
-@layouts.app({ title: 'Nouveau tenant' })
+@layouts.app({ title: 'Nouveau site' })
   @page({
-    title: 'Nouveau tenant',
-    description: "Le tenant est créé en attente. Le domaine pourra ensuite être activé dans Dokploy."
+    title: 'Nouveau site',
+    description: "Le site est créé en attente. Le domaine pourra ensuite être activé dans Dokploy."
   })
     <div class="panel" style="max-width: 520px;">
       @form({
@@ -12,23 +12,23 @@
         'x-on:submit': 'submitting = true',
       })
         @field.root({ name: 'host' })
-          @!field.label({ text: 'Domaine (host)' })
+          @!field.label({ text: 'Nom de domaine' })
           @!input.control({
             placeholder: 'acme.monsaas.fr',
             autocomplete: 'off',
             autocapitalize: 'none',
             spellcheck: 'false',
           })
-          <span class="field__hint">Nom de domaine complet, sans https:// ni slash.</span>
+          <span class="field__hint">Nom de domaine complet, sans https:// ni barre oblique.</span>
           @!field.error()
         @end
 
         <div style="display: flex; gap: 8px; margin-top: 8px;">
           @!button({
-            text: 'Créer le tenant',
+            text: 'Créer le site',
             type: 'submit',
             'x-bind:disabled': 'submitting',
-            'x-text': "submitting ? 'Création…' : 'Créer le tenant'",
+            'x-text': "submitting ? 'Création…' : 'Créer le site'",
           })
           @link({ route: 'tenant.list', class: 'btn btn--secondary' })
             Annuler

@@ -38,7 +38,7 @@ export default class TenantsController {
     await assertHostAvailable(host, null)
     await createSite(host, null)
 
-    session.flash('success', `Le tenant ${host} a été créé.`)
+    session.flash('success', `Le site ${host} a été créé.`)
     response.redirect().toRoute('tenant.list')
   }
 
@@ -74,7 +74,7 @@ export default class TenantsController {
       return response.redirect().toRoute('tenant.list')
     }
 
-    session.flash('success', `Le tenant ${tenant.host} a été supprimé.`)
+    session.flash('success', `Le site ${tenant.host} a été supprimé.`)
     response.redirect().toRoute('tenant.list')
   }
 }

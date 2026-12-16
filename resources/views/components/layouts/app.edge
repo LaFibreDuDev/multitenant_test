@@ -8,7 +8,7 @@
     icon: 'lucide:house'
   },
   {
-    label: 'Liste des tenants',
+    label: 'Liste des sites',
     route: 'tenant.list',
     icon: 'lucide:building-2'
   }
@@ -16,7 +16,7 @@
 @let(pageTitle = $props.get('title'))
 <!DOCTYPE html>
 <html
-  lang="en-us"
+  lang="fr"
   data-theme="{{
     request.plainCookie('app_theme', {
       defaultValue: 'light',
@@ -27,7 +27,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ pageTitle ? `${pageTitle} - AdonisJS` : 'AdonisJS — Starter Kit' }}</title>
+    <title>{{ pageTitle ? `${pageTitle} - Multitenant` : 'Multitenant - Administration' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('dumper')
   </head>
@@ -40,7 +40,7 @@
           @form({ route: 'admin_session.destroy', method: 'POST' })
             <button type="submit" class="btn btn--secondary btn--sm">
               @svg('lucide:log-out', { width: 15, height: 15 })
-              Log out
+              Se déconnecter
             </button>
           @end
         </div>

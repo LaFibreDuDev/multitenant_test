@@ -137,7 +137,7 @@ test.group('Commande admin:create', (group) => {
     // Import différé : un import statique introuvable bloquerait toute la suite
     const { default: AdminCreate } = await import('../../commands/admin_create.js')
     const command = await ace.create(AdminCreate, [])
-    command.prompt.trap('Email').replyWith(email)
+    command.prompt.trap('Adresse e-mail').replyWith(email)
     command.prompt.trap('Mot de passe').replyWith(password)
     await command.exec()
     return command

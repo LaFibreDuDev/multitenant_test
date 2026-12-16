@@ -5,15 +5,15 @@
 @let(activeCount = tenants.filter((t) => t.status === 'active').length)
 @let(pendingCount = tenants.filter((t) => t.status === 'pending').length)
 
-@layouts.app({ title: 'Tenants' })
+@layouts.app({ title: 'Sites' })
   @page({
-    title: 'Liste des tenants',
-    description: `${tenants.length} tenants · ${activeCount} actifs · ${pendingCount} en attente`
+    title: 'Liste des sites',
+    description: `${tenants.length} sites · ${activeCount} actifs · ${pendingCount} en attente`
   })
     @slot('actions')
       @link({ route: 'tenant.create', class: 'btn btn--primary btn--sm' })
         @svg('lucide:plus', { width: 15, height: 15 })
-        Nouveau tenant
+        Nouveau site
       @end
     @end
 
@@ -21,20 +21,20 @@
       <div class="flash-container">
         @alert.root({ variant: 'destructive' })
           @!alert.title({ text: 'Domaines en attente' })
-          @!alert.description({ text: `${pendingCount} tenant(s) n'ont pas encore de domaine configuré dans Dokploy.` })
+          @!alert.description({ text: `${pendingCount} site(s) n'ont pas encore de domaine configuré dans Dokploy.` })
         @end
       </div>
     @end
 
     @section({
-      title: 'Tous les tenants',
-      description: 'Un tenant correspond à un hôte (domaine) déployé via Dokploy.'
+      title: 'Tous les sites',
+      description: 'Un site correspond à un nom de domaine déployé via Dokploy.'
     })
       <div class="panel" style="padding: 0; overflow-x: auto;">
         <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
           <thead>
             <tr class="tag" style="border-bottom: 1px solid var(--line);">
-              <th style="padding: 12px 16px; font-weight: 500;">Tenant</th>
+              <th style="padding: 12px 16px; font-weight: 500;">Site</th>
               <th style="padding: 12px 16px; font-weight: 500;">Propriétaire</th>
               <th style="padding: 12px 16px; font-weight: 500;">Statut</th>
               <th style="padding: 12px 16px; font-weight: 500;">Domaine Dokploy</th>
@@ -55,7 +55,7 @@
                       @link({ href: `https://${tenant.host}`, target: '_blank', rel: 'noopener' })
                         {{ tenant.host }}
                       @end
-                      <div class="tag">ID {{ tenant.id }} · tenant #{{ tenant.tenantId }}</div>
+                      <div class="tag">ID {{ tenant.id }}</div>
                     </div>
                   </div>
                 </td>
@@ -114,7 +114,7 @@
                       method: 'DELETE',
                       style: 'display: inline;',
                       'x-data': '',
-                      'x-on:submit': `if (!confirm('Supprimer le tenant ${tenant.host} ?')) $event.preventDefault()`
+                      'x-on:submit': `if (!confirm('Supprimer le site ${tenant.host} ?')) $event.preventDefault()`
                     })
                       @button({ type: 'submit', variant: 'ghost', size: 'sm', title: 'Supprimer' })
                         @svg('lucide:trash-2', { width: 14, height: 14 })

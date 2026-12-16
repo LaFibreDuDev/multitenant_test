@@ -6,7 +6,7 @@ import type { CommandOptions } from '@adonisjs/core/types/ace'
  */
 export default class TenantsPurge extends BaseCommand {
   static commandName = 'tenants:purge'
-  static description = 'Supprime tous les sites (tenants) et leurs domaines Dokploy'
+  static description = 'Supprime tous les sites et leurs domaines Dokploy'
 
   static options: CommandOptions = {
     startApp: true,
@@ -32,7 +32,7 @@ export default class TenantsPurge extends BaseCommand {
     }
 
     for (const tenant of tenants) {
-      this.logger.info(`${tenant.host} (${tenant.status})`)
+      this.logger.info(`${tenant.host} (${tenant.status === 'active' ? 'actif' : 'en attente'})`)
     }
     if (this.skipDokploy) {
       this.logger.warning('Les domaines ne seront pas retirés de Dokploy.')

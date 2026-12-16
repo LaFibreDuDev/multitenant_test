@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html
-  lang="en-us"
+  lang="fr"
   data-theme="{{
     request.plainCookie('app_theme', {
       defaultValue: 'light',
@@ -11,7 +11,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>AdonisJS — Starter Kit</title>
+    <title>Multitenant - Votre compte</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('dumper')
   </head>
@@ -28,21 +28,17 @@
           @!themeToggle()
         </div>
 
-        <p class="auth__quote">Auth, kept intentionally minimal so you can build it your way.</p>
+        <p class="auth__quote">Votre site, à votre adresse.</p>
 
         <div>
-          <div class="pitch__t">Looking for production-ready auth?</div>
+          <div class="pitch__t">Comment ça marche ?</div>
           <p class="pitch__p">
-            Check out Feature packs, production-ready full-stack components from the creator of AdonisJS.
+            Déclarez votre nom de domaine, ajoutez deux enregistrements DNS, puis mettez votre site
+            en ligne.
           </p>
-          <a
-            class="il pitch__a"
-            href="https://plus.adonisjs.com/feature-packs"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Explore Feature packs →
-          </a>
+          @link({ route: 'landing', class: 'il pitch__a' })
+            Voir les étapes
+          @end
         </div>
       </aside>
     </div>

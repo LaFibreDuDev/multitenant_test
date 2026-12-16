@@ -2,6 +2,15 @@ import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import type { StatusPageRange, StatusPageRenderer } from '@adonisjs/core/types/http'
 
+/**
+ * Messages affichés pour les erreurs levées par le framework lui-même.
+ */
+const MESSAGES: Record<string, string> = {
+  E_INVALID_CREDENTIALS: 'Adresse e-mail ou mot de passe incorrect.',
+  E_UNAUTHORIZED_ACCESS: 'Connectez-vous pour accéder à cette page.',
+  E_BAD_CSRF_TOKEN: 'La page a expiré. Rechargez-la puis recommencez.',
+}
+
 export default class HttpExceptionHandler extends ExceptionHandler {
   /**
    * In debug mode, the exception handler will display verbose errors
@@ -34,6 +43,10 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * response to the client
    */
   async handle(error: unknown, ctx: HttpContext) {
+    const { code } = (error ?? {}) as { code?: string }
+    if (code && code in MESSAGES) {
+      ;(error as Error).message = MESSAGES[code]
+    }
     return super.handle(error, ctx)
   }
 
