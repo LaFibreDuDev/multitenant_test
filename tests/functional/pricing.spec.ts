@@ -1,9 +1,25 @@
-import { createCustomer } from '#tests/helpers'
+import Plan from '#models/plan'
+import { createCustomer, createDefaultPlans } from '#tests/helpers'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { test } from '@japa/runner'
 
 test.group('Page des tarifs', (group) => {
   group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(async () => {
+    await createDefaultPlans()
+  })
+
+  test('affiche les offres enregistrées en base', async ({ client, assert }) => {
+    await Plan.query().where('slug', 'solo').update({ name: 'Artisan', monthlyPriceCents: 1250 })
+    await Plan.query().where('slug', 'pro').delete()
+
+    const response = await client.get('/tarifs')
+
+    response.assertTextIncludes('Artisan')
+    response.assertTextIncludes('12,50 €')
+    response.assertTextIncludes('Choisir Artisan')
+    assert.notInclude(response.text(), 'Choisir Pro')
+  })
 
   test('présente les trois offres et mène à l’inscription', async ({ client }) => {
     const response = await client.get('/tarifs')

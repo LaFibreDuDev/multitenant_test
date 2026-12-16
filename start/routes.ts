@@ -20,7 +20,7 @@ const pagesTenant = () => {
 router
   .group(() => {
     router.on('/').render('pages/home').as('landing')
-    router.on('/tarifs').render('pages/pricing').as('pricing')
+    router.get('/tarifs', [controllers.Pricing, 'index']).as('pricing')
 
     // Sites des tenants sur le domaine principal : /3, /3/contact...
     router

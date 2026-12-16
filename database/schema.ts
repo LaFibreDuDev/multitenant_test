@@ -26,6 +26,35 @@ export class CustomerSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class PlanSchema extends BaseModel {
+  static $columns = ['audience', 'createdAt', 'features', 'id', 'isFeatured', 'maxActiveSites', 'monthlyPriceCents', 'name', 'position', 'slug', 'updatedAt', 'yearlyPriceCents'] as const
+  $columns = PlanSchema.$columns
+  @column()
+  declare audience: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare features: any
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isFeatured: boolean
+  @column()
+  declare maxActiveSites: number
+  @column()
+  declare monthlyPriceCents: number
+  @column()
+  declare name: string
+  @column()
+  declare position: number
+  @column()
+  declare slug: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+  @column()
+  declare yearlyPriceCents: number | null
+}
+
 export class TenantSchema extends BaseModel {
   static $columns = ['createdAt', 'customerId', 'dokployDomainId', 'host', 'id', 'lastActivationAttemptAt', 'status', 'tenantId', 'updatedAt'] as const
   $columns = TenantSchema.$columns

@@ -10,7 +10,7 @@
     </label>
     <label class="switch__option">
       @!radio.control({ id: 'periode_annuel', value: 'annuel', 'x-model': 'periode' })
-      <span>Annuel, 2 mois offerts</span>
+      <span>Annuel{{ $props.get('freeMonths') ? `, ${$props.get('freeMonths')} mois offerts` : '' }}</span>
     </label>
   @end
 </fieldset>

@@ -1,42 +1,38 @@
 {{--
   Une offre de la grille tarifaire. Le slot principal reçoit le bouton d'action.
 
-  @pricing.card({ name, audience, monthly, yearly, features, featured })
+  @pricing.card({ plan })
 --}}
-@let(featured = $props.get('featured'))
-@let(yearly = $props.get('yearly'))
-@let(perMonth = yearly
-  ? (yearly / 12).toLocaleString('fr-FR', { minimumFractionDigits: yearly % 12 ? 2 : 0 })
-  : null)
+@let(plan = $props.get('plan'))
 
-<article class="panel plan {{ featured ? 'plan--featured' : '' }}">
+<article class="panel plan {{ plan.isFeatured ? 'plan--featured' : '' }}">
   <header>
     <div class="plan__top">
-      <h2 class="plan__name">{{ $props.get('name') }}</h2>
-      @if(featured)
+      <h2 class="plan__name">{{ plan.name }}</h2>
+      @if(plan.isFeatured)
         <span class="tag plan__badge">Recommandé</span>
       @end
     </div>
-    <p class="plan__audience">{{ $props.get('audience') }}</p>
+    <p class="plan__audience">{{ plan.audience }}</p>
   </header>
 
   {{-- `periode` vient de la page. L'offre gratuite n'a qu'un seul prix. --}}
-  <div {{{ yearly ? `x-show="periode === 'mensuel'"` : '' }}}>
+  <div {{{ plan.yearlyPrice ? `x-show="periode === 'mensuel'"` : '' }}}>
     <p class="plan__price">
-      {{ $props.get('monthly') }} €<span> HT / mois</span>
+      {{ plan.monthlyPrice }} €<span> HT / mois</span>
     </p>
-    <p class="plan__period">{{ yearly ? 'Facturé chaque mois' : 'Gratuit, sans limite de durée' }}</p>
+    <p class="plan__period">{{ plan.isFree ? 'Gratuit, sans limite de durée' : 'Facturé chaque mois' }}</p>
   </div>
 
-  @if(yearly)
+  @if(plan.yearlyPrice)
     <div x-show="periode === 'annuel'" x-cloak>
-      <p class="plan__price">{{ yearly }} €<span> HT / an</span></p>
-      <p class="plan__period">Soit {{ perMonth }} € par mois, 2 mois offerts</p>
+      <p class="plan__price">{{ plan.yearlyPrice }} €<span> HT / an</span></p>
+      <p class="plan__period">Soit {{ plan.yearlyPricePerMonth }} € par mois{{ plan.freeMonths ? `, ${plan.freeMonths} mois offerts` : '' }}</p>
     </div>
   @end
 
   <ul class="plan__features">
-    @each(feature in $props.get('features'))
+    @each(feature in plan.features)
       <li>
         @svg('lucide:check', { width: 15, height: 15 })
         <span>{{ feature }}</span>

@@ -1,10 +1,19 @@
 import { randomUUID } from 'node:crypto'
+import { DEFAULT_PLANS } from '#database/migrations/1797500000000_create_plans_table'
+import Plan from '#models/plan'
 import { Secret } from '@adonisjs/core/helpers'
 import Customer from '#models/customer'
 import Tenant from '#models/tenant'
 import User from '#models/user'
 import { dns } from '#services/dns_service'
 import env from '#start/env'
+
+/**
+ * Réinsère les offres de la migration, effacées par la remise à zéro
+ */
+export function createDefaultPlans() {
+  return Plan.createMany(DEFAULT_PLANS)
+}
 
 /**
  * Crée un client avec un email unique

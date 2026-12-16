@@ -8,6 +8,7 @@ export const controllers = {
   Contact: () => import('#controllers/contact_controller'),
   Home: () => import('#controllers/home_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Pricing: () => import('#controllers/pricing_controller'),
   Session: () => import('#controllers/session_controller'),
   Sites: () => import('#controllers/sites_controller'),
   Tenants: () => import('#controllers/tenants_controller'),
