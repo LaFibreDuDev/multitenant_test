@@ -22,6 +22,7 @@
             <tr class="tag" style="border-bottom: 1px solid var(--line);">
               <th style="padding: 12px 16px; font-weight: 500;">Domaine</th>
               <th style="padding: 12px 16px; font-weight: 500;">Statut</th>
+              <th style="padding: 12px 16px;"></th>
             </tr>
           </thead>
           <tbody>
@@ -37,6 +38,15 @@
                     <span class="tag" style="color: var(--ink);">● Actif</span>
                   @else
                     <span class="tag">○ En attente</span>
+                  @end
+                </td>
+                <td style="padding: 12px 16px; text-align: right;">
+                  @link({
+                    href: site.status === 'active' ? `https://${site.host}` : urlFor('path.home', { tenantId: site.id }),
+                    target: '_blank',
+                    rel: 'noopener'
+                  })
+                    → Voir le site
                   @end
                 </td>
               </tr>
