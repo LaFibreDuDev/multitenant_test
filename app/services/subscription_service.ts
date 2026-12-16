@@ -32,7 +32,7 @@ export function currentSubscription(customerId: number) {
 
 /**
  * Ouvre une session Stripe Checkout pour une offre payante et retourne son
- * adresse. L'abonnement n'est enregistré qu'à l'arrivée du webhook.
+ * adresse. L'abonnement est enregistré par le webhook, ou dès le retour du client.
  */
 export async function startCheckout(
   customer: Customer,
@@ -117,4 +117,17 @@ export function syncSubscription(stripeSubscriptionId: string) {
   const run = queue.then(() => saveSubscription(stripeSubscriptionId))
   queue = run.catch(() => {})
   return run
+}
+
+/**
+ * Relit chez Stripe les abonnements en cours du client, pour ouvrir ses droits
+ * dès son retour du paiement. Le webhook reste la référence pour la suite.
+ */
+export async function refreshSubscriptions(customer: Customer) {
+  if (!customer.stripeCustomerId) return
+
+  const { data } = await stripe.client().subscriptions.list({ customer: customer.stripeCustomerId })
+  for (const subscription of data) {
+    if (!ENDED.includes(subscription.status)) await syncSubscription(subscription.id)
+  }
 }

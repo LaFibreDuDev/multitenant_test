@@ -2,6 +2,7 @@ import { openPortal } from '#services/portal_service'
 import { StripeConfigError } from '#services/stripe_service'
 import {
   currentSubscription,
+  refreshSubscriptions,
   startCheckout,
   SubscriptionError,
 } from '#services/subscription_service'
@@ -23,14 +24,25 @@ export default class SubscriptionsController {
   /**
    * Affiche l'offre en cours. `retour=1` : le client revient de Stripe.
    */
-  async show({ view, auth, request }: HttpContext) {
+  async show({ view, auth, request, logger }: HttpContext) {
     const customer = auth.use('customer').getUserOrFail()
+    const returning = request.input('retour') === '1'
+
+    if (returning) {
+      try {
+        await refreshSubscriptions(customer)
+      } catch (error) {
+        // Le webhook prendra le relais : la page s'affiche quand même.
+        if (!isStripeFailure(error)) throw error
+        logger.error({ err: error }, "Relecture de l'abonnement impossible")
+      }
+    }
     const subscription = await currentSubscription(customer.id)
 
     return view.render('pages/subscription/show', {
       subscription,
       hasStripeAccount: customer.stripeCustomerId !== null,
-      returning: request.input('retour') === '1',
+      returning,
     })
   }
 

@@ -133,8 +133,9 @@ commande peut être relancée sans créer de doublon, et demande confirmation av
 ## Abonnements Stripe
 
 Un client connecté choisit une offre sur `/tarifs` et paie sur la page Stripe Checkout. L'abonnement
-est enregistré à la réception du webhook, jamais au retour du navigateur. Il est visible dans
-« Mon abonnement ».
+est enregistré à la réception du webhook. Au retour du paiement, l'application le relit aussi chez
+Stripe, pour ouvrir les droits sans attendre. Il est visible dans « Mon abonnement ». Le webhook reste
+indispensable pour les renouvellements, les échecs de paiement et les résiliations.
 
 Le nombre de sites **en ligne** dépend de l'offre (`plans.max_active_sites`) : Découverte 0,
 Solo 1, Pro 5. Tout client peut déclarer 5 sites et les prévisualiser. Les droits sont ouverts par un

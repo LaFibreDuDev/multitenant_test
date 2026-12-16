@@ -1,5 +1,6 @@
 import type Customer from '#models/customer'
 import Plan from '#models/plan'
+import { stripe as stripeService, StripeConfigError } from '#services/stripe_service'
 import Subscription from '#models/subscription'
 import { createCustomer, createDefaultPlans, fakeStripe } from '#tests/helpers'
 import testUtils from '@adonisjs/core/services/test_utils'
@@ -214,6 +215,47 @@ test.group('Abonnement : webhook Stripe', (group) => {
     const subscription = await Subscription.query().preload('plan').firstOrFail()
     assert.equal(subscription.plan?.slug, 'pro')
     assert.equal(subscription.billingInterval, 'year')
+  })
+
+  test('ouvre l’offre au retour du paiement, sans attendre le webhook', async ({
+    client,
+    assert,
+    cleanup,
+  }) => {
+    const stripe = fakeStripe()
+    cleanup(() => stripe.restore())
+    const customer = await createCustomer({ stripeCustomerId: 'cus_1' })
+    stripe.subscriptions.set('sub_1', stripeSubscription())
+    stripe.subscriptions.set('sub_2', stripeSubscription({ id: 'sub_2', customer: 'cus_2' }))
+    const page = (path: string) => client.get(path).withGuard('customer').loginAs(customer)
+
+    // Une simple visite n'interroge pas Stripe
+    await page('/abonnement')
+    assert.lengthOf(await Subscription.all(), 0)
+
+    const response = await page('/abonnement?retour=1')
+
+    response.assertTextIncludes('Offre Solo')
+    const all = await Subscription.all()
+    assert.lengthOf(all, 1)
+    assert.equal(all[0].customerId, customer.id)
+  })
+
+  test('affiche la page de retour même si Stripe ne répond pas', async ({ client, cleanup }) => {
+    const stripe = fakeStripe()
+    cleanup(() => stripe.restore())
+    stripeService.client = () => {
+      throw new StripeConfigError('Stripe indisponible')
+    }
+    const customer = await createCustomer({ stripeCustomerId: 'cus_1' })
+
+    const response = await client
+      .get('/abonnement?retour=1')
+      .withGuard('customer')
+      .loginAs(customer)
+
+    response.assertStatus(200)
+    response.assertTextIncludes('en cours de confirmation')
   })
 
   test('refuse une signature invalide', async ({ client, assert, cleanup }) => {
