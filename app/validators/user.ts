@@ -37,8 +37,11 @@ export const adminLoginValidator = vine.create({
 /**
  * Création d'un administrateur par la commande admin:create. Les valeurs sont
  * rognées comme le fait le bodyparser à la connexion.
+ *
+ * VineJS applique les règles dans l'ordre de déclaration : trim() doit précéder
+ * les autres règles, d'où la non-réutilisation de email() et password().
  */
 export const createAdminValidator = vine.create({
-  email: email().trim().unique({ table: 'users', column: 'email' }),
-  password: password().trim(),
+  email: vine.string().trim().email().maxLength(254).unique({ table: 'users', column: 'email' }),
+  password: vine.string().trim().minLength(8).maxLength(32),
 })

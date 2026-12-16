@@ -162,4 +162,21 @@ test.group('Commande admin:create', (group) => {
 
     assert.lengthOf(await User.all(), 1)
   })
+
+  test('mesure la longueur du mot de passe après avoir rogné les espaces', async ({ assert }) => {
+    const padded = await runCommand('chef@example.com', '   abc   ')
+    padded.assertFailed()
+    const blank = await runCommand('autre@example.com', '        ')
+    blank.assertFailed()
+
+    assert.lengthOf(await User.all(), 0)
+  })
+
+  test('rogne les espaces de l’email avant de le vérifier', async ({ assert }) => {
+    const command = await runCommand('  chef@example.com  ', 'motdepasse123')
+    command.assertSucceeded()
+
+    const user = await User.firstOrFail()
+    assert.equal(user.email, 'chef@example.com')
+  })
 })
