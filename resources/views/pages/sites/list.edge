@@ -1,10 +1,49 @@
 {{--
-  Sites du client connecté. Les données viennent de SitesController.index.
+  Sites du client connecté. Les données viennent de SitesController.index
+  (variable `sites`).
 --}}
 @layouts.customer({ title: 'Mes sites' })
   @page({ title: 'Mes sites' })
-    <div class="panel">
-      <p>Vous n'avez pas encore de site.</p>
-    </div>
+    @slot('actions')
+      @link({ route: 'sites.create', class: 'btn btn--primary btn--sm' })
+        @svg('lucide:plus', { width: 15, height: 15 })
+        Nouveau site
+      @end
+    @end
+
+    @if(sites.length === 0)
+      <div class="panel">
+        <p>Vous n'avez pas encore de site.</p>
+      </div>
+    @else
+      <div class="panel" style="padding: 0; overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+          <thead>
+            <tr class="tag" style="border-bottom: 1px solid var(--line);">
+              <th style="padding: 12px 16px; font-weight: 500;">Domaine</th>
+              <th style="padding: 12px 16px; font-weight: 500;">Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(site in sites)
+              <tr style="border-bottom: 1px solid var(--line);">
+                <td style="padding: 12px 16px;">
+                  @link({ route: 'sites.show', routeParams: { id: site.id } })
+                    {{ site.host }}
+                  @end
+                </td>
+                <td style="padding: 12px 16px;">
+                  @if(site.status === 'active')
+                    <span class="tag" style="color: var(--ink);">● Actif</span>
+                  @else
+                    <span class="tag">○ En attente</span>
+                  @end
+                </td>
+              </tr>
+            @end
+          </tbody>
+        </table>
+      </div>
+    @end
   @end
 @end

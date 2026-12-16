@@ -1,4 +1,11 @@
+import Tenant from '#models/tenant'
+import { DokployError } from '#services/dokploy_service'
+import { assertHostAvailable, createSite, deleteSite } from '#services/tenant_service'
+import env from '#start/env'
+import { createTenantValidator } from '#validators/tenant'
 import type { HttpContext } from '@adonisjs/core/http'
+
+const MAX_SITES = 5
 
 /**
  * Sites d'un client connecté.
@@ -7,7 +14,77 @@ export default class SitesController {
   /**
    * Affiche la liste des sites du client
    */
-  async index({ view }: HttpContext) {
-    return view.render('pages/sites/list')
+  async index({ view, auth }: HttpContext) {
+    const customer = auth.use('customer').getUserOrFail()
+    const sites = await Tenant.query().where('customerId', customer.id).orderBy('id', 'asc')
+    return view.render('pages/sites/list', { sites })
+  }
+
+  /**
+   * Affiche le formulaire de déclaration d'un site
+   */
+  async create({ view }: HttpContext) {
+    return view.render('pages/sites/create')
+  }
+
+  /**
+   * Déclare un site, en attente d'activation
+   */
+  async store({ request, response, session, auth }: HttpContext) {
+    const customer = auth.use('customer').getUserOrFail()
+    const { host } = await request.validateUsing(createTenantValidator)
+
+    const sites = await Tenant.query().where('customerId', customer.id)
+    if (sites.length >= MAX_SITES) {
+      session.flash('error', `Vous avez atteint la limite de ${MAX_SITES} sites.`)
+      return response.redirect().toRoute('sites.index')
+    }
+
+    await assertHostAvailable(host, customer.id)
+    const site = await createSite(host, customer.id)
+
+    session.flash('success', `Le site ${host} a été créé.`)
+    response.redirect().toRoute('sites.show', { id: site.id })
+  }
+
+  /**
+   * Affiche un site et, tant qu'il est en attente, les enregistrements DNS à créer
+   */
+  async show(ctx: HttpContext) {
+    const site = await this.findOwnSite(ctx)
+    const customer = ctx.auth.use('customer').getUserOrFail()
+
+    return ctx.view.render('pages/sites/show', {
+      site,
+      serverIp: env.get('SERVER_IP'),
+      domainToken: customer.domainToken,
+    })
+  }
+
+  /**
+   * Supprime un site du client
+   */
+  async destroy(ctx: HttpContext) {
+    const { response, session } = ctx
+    const site = await this.findOwnSite(ctx)
+
+    try {
+      await deleteSite(site)
+    } catch (error) {
+      if (!(error instanceof DokployError)) throw error
+      session.flash('error', `Suppression annulée : ${error.message}`)
+      return response.redirect().toRoute('sites.show', { id: site.id })
+    }
+
+    session.flash('success', `Le site ${site.host} a été supprimé.`)
+    response.redirect().toRoute('sites.index')
+  }
+
+  /**
+   * Toute lecture par id est limitée aux sites du client : 404 sinon.
+   */
+  private findOwnSite({ params, auth }: HttpContext) {
+    const customer = auth.use('customer').getUserOrFail()
+    return Tenant.query().where('customerId', customer.id).where('id', params.id).firstOrFail()
   }
 }

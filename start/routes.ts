@@ -43,6 +43,12 @@ router
     router
       .group(() => {
         router.get('sites', [controllers.Sites, 'index'])
+        router.get('sites/new', [controllers.Sites, 'create'])
+        router.post('sites', [controllers.Sites, 'store'])
+        router.get('sites/:id', [controllers.Sites, 'show']).where('id', router.matchers.number())
+        router
+          .delete('sites/:id', [controllers.Sites, 'destroy'])
+          .where('id', router.matchers.number())
         router.post('logout', [controllers.Session, 'destroy'])
       })
       .use(middleware.auth({ guards: ['customer'] }))

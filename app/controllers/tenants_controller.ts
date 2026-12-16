@@ -1,5 +1,6 @@
 import Tenant from '#models/tenant'
 import { createDomain, deleteDomain, DokployError } from '#services/dokploy_service'
+import { assertHostAvailable, createSite, deleteSite } from '#services/tenant_service'
 import { createTenantValidator } from '#validators/tenant'
 import type { HttpContext } from '@adonisjs/core/http'
 
@@ -11,7 +12,7 @@ export default class TenantsController {
    * Affiche la liste des tenants
    */
   async index({ view }: HttpContext) {
-    const tenants = await Tenant.query().orderBy('id', 'asc')
+    const tenants = await Tenant.query().preload('customer').orderBy('id', 'asc')
     return view.render('pages/tenants/list', { tenants })
   }
 
@@ -28,15 +29,8 @@ export default class TenantsController {
   async store({ request, response, session }: HttpContext) {
     const { host } = await request.validateUsing(createTenantValidator)
 
-    // tenant_id référence la table tenants elle-même : on réutilise l'id du tenant.
-    const last = await Tenant.query().orderBy('id', 'desc').first()
-    const id = (last?.id ?? 0) + 1
-    await Tenant.create({
-      id,
-      tenantId: id,
-      host,
-      status: 'pending',
-    })
+    await assertHostAvailable(host, null)
+    await createSite(host, null)
 
     session.flash('success', `Le tenant ${host} a été créé.`)
     response.redirect().toRoute('tenant.list')
@@ -78,19 +72,13 @@ export default class TenantsController {
   async destroy({ params, response, session }: HttpContext) {
     const tenant = await Tenant.findOrFail(params.id)
 
-    // On supprime d'abord le domaine dans Dokploy : en cas d'échec, le tenant est conservé
-    // pour ne pas laisser de domaine orphelin.
-    if (tenant.dokployDomainId) {
-      try {
-        await deleteDomain(tenant.dokployDomainId)
-      } catch (error) {
-        if (!(error instanceof DokployError)) throw error
-        session.flash('error', `Suppression annulée : ${error.message}`)
-        return response.redirect().toRoute('tenant.list')
-      }
+    try {
+      await deleteSite(tenant)
+    } catch (error) {
+      if (!(error instanceof DokployError)) throw error
+      session.flash('error', `Suppression annulée : ${error.message}`)
+      return response.redirect().toRoute('tenant.list')
     }
-
-    await tenant.delete()
 
     session.flash('success', `Le tenant ${tenant.host} a été supprimé.`)
     response.redirect().toRoute('tenant.list')

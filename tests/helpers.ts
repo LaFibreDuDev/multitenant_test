@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
+import { Secret } from '@adonisjs/core/helpers'
 import Customer from '#models/customer'
 import Tenant from '#models/tenant'
 import User from '#models/user'
+import env from '#start/env'
 
 /**
  * Crée un client avec un email unique
@@ -47,4 +49,41 @@ export async function createSite(attrs: {
     status,
     dokployDomainId: status === 'active' ? 'dom_test' : null,
   })
+}
+
+/**
+ * Remplace fetch par un faux Dokploy : aucun appel réseau réel. Les appels sont
+ * enregistrés. `restore` remet fetch et la configuration en place.
+ */
+export function fakeDokploy({ fail = false } = {}) {
+  const calls: { procedure: string; body: Record<string, unknown> }[] = []
+  const originalFetch = globalThis.fetch
+  const configuration = {
+    DOKPLOY_URL: 'http://dokploy.test',
+    DOKPLOY_API_KEY: new Secret('cle-de-test'),
+  }
+  const previous = Object.keys(configuration).map((key) => [key, env.get(key as 'DOKPLOY_URL')])
+  for (const [key, value] of Object.entries(configuration)) env.set(key as any, value as any)
+
+  globalThis.fetch = async (input, init) => {
+    calls.push({
+      procedure: String(input).split('/api/')[1],
+      body: JSON.parse(String(init?.body)),
+    })
+    return fail
+      ? new Response('panne simulée', { status: 500 })
+      : Response.json({ domainId: 'dom_test' })
+  }
+
+  return {
+    calls,
+    restore() {
+      globalThis.fetch = originalFetch
+      for (const [key, value] of previous) {
+        env.set(key as any, value as any)
+        // env.set écrirait la chaîne « undefined » dans process.env
+        if (value === undefined) delete process.env[key as string]
+      }
+    },
+  }
 }

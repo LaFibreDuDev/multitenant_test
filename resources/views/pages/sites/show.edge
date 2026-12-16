@@ -1,0 +1,60 @@
+{{--
+  Détail d'un site du client (SitesController.show) : variables `site`,
+  `serverIp` et `domainToken`.
+--}}
+@layouts.customer({ title: site.host })
+  @page({
+    title: site.host,
+    description: site.status === 'active' ? 'Statut : actif' : 'Statut : en attente'
+  })
+    @slot('actions')
+      @link({ route: 'sites.index', class: 'btn btn--secondary btn--sm' })
+        Retour à mes sites
+      @end
+      @form({
+        route: 'sites.destroy',
+        routeParams: { id: site.id },
+        method: 'DELETE',
+        style: 'display: inline;',
+        'x-data': '',
+        'x-on:submit': `if (!confirm('Supprimer le site ${site.host} ?')) $event.preventDefault()`
+      })
+        @button({ type: 'submit', variant: 'ghost', size: 'sm' })
+          @svg('lucide:trash-2', { width: 14, height: 14 })
+          Supprimer
+        @end
+      @end
+    @end
+
+    @if(site.status === 'pending')
+      @section({
+        title: 'Enregistrements DNS à créer',
+        description: 'Ajoutez ces deux enregistrements chez le gestionnaire de votre domaine.'
+      })
+        <div class="panel" style="padding: 0; overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 14px; text-align: left;">
+            <thead>
+              <tr class="tag" style="border-bottom: 1px solid var(--line);">
+                <th style="padding: 12px 16px; font-weight: 500;">Type</th>
+                <th style="padding: 12px 16px; font-weight: 500;">Nom</th>
+                <th style="padding: 12px 16px; font-weight: 500;">Valeur</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom: 1px solid var(--line);">
+                <td style="padding: 12px 16px;">A</td>
+                <td style="padding: 12px 16px;"><span class="mono">{{ site.host }}</span></td>
+                <td style="padding: 12px 16px;"><span class="mono">{{ serverIp ?? '—' }}</span></td>
+              </tr>
+              <tr>
+                <td style="padding: 12px 16px;">TXT</td>
+                <td style="padding: 12px 16px;"><span class="mono">_site-verification.{{ site.host }}</span></td>
+                <td style="padding: 12px 16px;"><span class="mono">{{ domainToken }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      @end
+    @end
+  @end
+@end

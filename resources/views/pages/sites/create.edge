@@ -1,0 +1,40 @@
+{{-- Formulaire de déclaration d'un site (SitesController.create / store). --}}
+@layouts.customer({ title: 'Nouveau site' })
+  @page({
+    title: 'Nouveau site',
+    description: "Le site est créé en attente. Vous devrez ensuite configurer le DNS de votre domaine."
+  })
+    <div class="panel" style="max-width: 520px;">
+      @form({
+        route: 'sites.store',
+        method: 'POST',
+        'x-data': '{ submitting: false }',
+        'x-on:submit': 'submitting = true',
+      })
+        @field.root({ name: 'host' })
+          @!field.label({ text: 'Domaine' })
+          @!input.control({
+            placeholder: 'mondomaine.fr',
+            autocomplete: 'off',
+            autocapitalize: 'none',
+            spellcheck: 'false',
+          })
+          <span class="field__hint">Nom de domaine complet, sans https:// ni barre oblique.</span>
+          @!field.error()
+        @end
+
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          @!button({
+            text: 'Créer le site',
+            type: 'submit',
+            'x-bind:disabled': 'submitting',
+            'x-text': "submitting ? 'Création…' : 'Créer le site'",
+          })
+          @link({ route: 'sites.index', class: 'btn btn--secondary' })
+            Annuler
+          @end
+        </div>
+      @end
+    </div>
+  @end
+@end
