@@ -15,6 +15,19 @@ test.group('Page des tarifs', (group) => {
     response.assertTextIncludes('href="/signup"')
   })
 
+  test('permet de choisir entre les prix mensuels et annuels', async ({ client, assert }) => {
+    const response = await client.get('/tarifs')
+
+    const radios = response.text().match(/<input[^>]*type="radio"[^>]*>/g) ?? []
+    assert.lengthOf(radios, 2)
+    assert.include(radios[0], 'value="mensuel"')
+    assert.include(radios[0], 'checked')
+    assert.include(radios[1], 'value="annuel"')
+    // 90 € et 240 € par an, ramenés au mois
+    response.assertTextIncludes('7,50 €')
+    response.assertTextIncludes('20 €')
+  })
+
   test('mène un client connecté à ses sites', async ({ client, assert }) => {
     const customer = await createCustomer()
 

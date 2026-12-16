@@ -934,6 +934,47 @@ input {
   align-items: center;
   padding-top: 70px;
 }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.switch {
+  display: inline-flex;
+  align-self: center;
+  gap: 4px;
+  margin-bottom: 24px;
+  padding: 4px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(var(--r) + 4px);
+  background: var(--card);
+}
+.switch__option {
+  position: relative;
+  cursor: pointer;
+}
+.switch__option input {
+  position: absolute;
+  opacity: 0;
+}
+.switch__option span {
+  display: block;
+  padding: 7px 14px;
+  border-radius: var(--r);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.switch__option input:checked + span {
+  background: var(--btn);
+  color: var(--btn-fg);
+}
+.switch__option input:focus-visible + span {
+  box-shadow: 0 0 0 3px var(--ring);
+}
 .pricing__grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -961,7 +1002,7 @@ input {
   color: var(--ink);
 }
 .plan__audience,
-.plan__yearly,
+.plan__period,
 .pricing__note {
   color: var(--muted);
   font-size: 13.5px;

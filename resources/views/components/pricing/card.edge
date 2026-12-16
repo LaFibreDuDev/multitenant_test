@@ -4,6 +4,10 @@
   @pricing.card({ name, audience, monthly, yearly, features, featured })
 --}}
 @let(featured = $props.get('featured'))
+@let(yearly = $props.get('yearly'))
+@let(perMonth = yearly
+  ? (yearly / 12).toLocaleString('fr-FR', { minimumFractionDigits: yearly % 12 ? 2 : 0 })
+  : null)
 
 <article class="panel plan {{ featured ? 'plan--featured' : '' }}">
   <header>
@@ -16,16 +20,20 @@
     <p class="plan__audience">{{ $props.get('audience') }}</p>
   </header>
 
-  <div>
-    <p class="plan__price">{{ $props.get('monthly') }} €<span> HT / mois</span></p>
-    <p class="plan__yearly">
-      @if($props.get('yearly'))
-        ou {{ $props.get('yearly') }} € HT / an (2 mois offerts)
-      @else
-        Gratuit, sans limite de durée
-      @end
+  {{-- `periode` vient de la page. L'offre gratuite n'a qu'un seul prix. --}}
+  <div {{{ yearly ? `x-show="periode === 'mensuel'"` : '' }}}>
+    <p class="plan__price">
+      {{ $props.get('monthly') }} €<span> HT / mois</span>
     </p>
+    <p class="plan__period">{{ yearly ? 'Facturé chaque mois' : 'Gratuit, sans limite de durée' }}</p>
   </div>
+
+  @if(yearly)
+    <div x-show="periode === 'annuel'" x-cloak>
+      <p class="plan__price">{{ yearly }} €<span> HT / an</span></p>
+      <p class="plan__period">Soit {{ perMonth }} € par mois, 2 mois offerts</p>
+    </div>
+  @end
 
   <ul class="plan__features">
     @each(feature in $props.get('features'))

@@ -32,11 +32,13 @@
 @let(isCustomer = auth?.use('customer').isAuthenticated)
 
 @layouts.marketing({ title: 'Tarifs' })
-  <main class="pricing">
+  <main class="pricing" x-data="{ periode: 'mensuel' }">
     @page({
       title: 'Tarifs',
       description: 'Créez votre site gratuitement, payez seulement pour le mettre en ligne sur votre domaine.'
     })
+      @!pricing.periodSwitch()
+
       <div class="pricing__grid">
         @each(plan in plans)
           @pricing.card(plan)
