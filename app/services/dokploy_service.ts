@@ -1,5 +1,5 @@
+import { dns } from '#services/dns_service'
 import env from '#start/env'
-import { resolve4 } from 'node:dns/promises'
 
 /**
  * Port sur lequel l'application écoute dans le conteneur (voir le Dockerfile).
@@ -7,9 +7,16 @@ import { resolve4 } from 'node:dns/promises'
 const APP_PORT = 3333
 
 /**
- * Erreur dont le message peut être affiché tel quel à l'utilisateur.
+ * Erreur de l'échange avec Dokploy. Son message est technique (réponse de l'API,
+ * configuration manquante) : il est réservé aux administrateurs.
  */
 export class DokployError extends Error {}
+
+/**
+ * Le DNS du domaine n'est pas prêt : ce message-là peut aussi être montré au
+ * client, c'est à lui de corriger son enregistrement.
+ */
+export class DnsNotReadyError extends DokployError {}
 
 /**
  * Lit une variable d'environnement obligatoire pour parler à Dokploy.
@@ -59,10 +66,10 @@ async function call<T>(procedure: string, body: Record<string, unknown>): Promis
  */
 async function assertDnsReady(host: string) {
   const serverIp = requireEnv('SERVER_IP')
-  const ips = await resolve4(host).catch(() => [] as string[])
+  const ips = await dns.a(host)
   if (!ips.includes(serverIp)) {
-    throw new DokployError(
-      `Le DNS de ${host} ne pointe pas encore vers ${serverIp} (trouvé : ${ips.join(', ') || 'aucune adresse'}).`
+    throw new DnsNotReadyError(
+      `L'enregistrement A de ${host} ne pointe pas encore vers ${serverIp} (trouvé : ${ips.join(', ') || 'aucune adresse'}).`
     )
   }
 }

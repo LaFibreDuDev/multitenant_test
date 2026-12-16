@@ -47,6 +47,9 @@ router
         router.post('sites', [controllers.Sites, 'store'])
         router.get('sites/:id', [controllers.Sites, 'show']).where('id', router.matchers.number())
         router
+          .post('sites/:id/activate', [controllers.Sites, 'activate'])
+          .where('id', router.matchers.number())
+        router
           .delete('sites/:id', [controllers.Sites, 'destroy'])
           .where('id', router.matchers.number())
         router.post('logout', [controllers.Session, 'destroy'])

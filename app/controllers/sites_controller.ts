@@ -1,11 +1,20 @@
 import Tenant from '#models/tenant'
-import { DokployError } from '#services/dokploy_service'
-import { assertHostAvailable, createSite, deleteSite } from '#services/tenant_service'
+import { DnsNotReadyError, DokployError } from '#services/dokploy_service'
+import {
+  ActivationError,
+  activateSite,
+  assertHostAvailable,
+  createSite,
+  deleteSite,
+} from '#services/tenant_service'
 import env from '#start/env'
 import { createTenantValidator } from '#validators/tenant'
 import type { HttpContext } from '@adonisjs/core/http'
 
 const MAX_SITES = 5
+
+const TECHNICAL_FAILURE =
+  "L'opération a échoué à cause d'un problème technique de notre côté. Réessayez plus tard."
 
 /**
  * Sites d'un client connecté.
@@ -62,17 +71,44 @@ export default class SitesController {
   }
 
   /**
+   * Vérifie le DNS et la propriété du domaine, puis active le site
+   */
+  async activate(ctx: HttpContext) {
+    const { response, session, logger } = ctx
+    const site = await this.findOwnSite(ctx)
+    const customer = ctx.auth.use('customer').getUserOrFail()
+
+    try {
+      await activateSite(site, { requireOwnershipToken: customer.domainToken })
+      session.flash('success', `Le site ${site.host} a été activé.`)
+    } catch (error) {
+      if (error instanceof ActivationError || error instanceof DnsNotReadyError) {
+        session.flash('error', error.message)
+      } else if (error instanceof DokployError) {
+        // Le détail va dans les journaux, pas à l'écran du client.
+        logger.error({ err: error }, `Activation du site ${site.id} impossible`)
+        session.flash('error', TECHNICAL_FAILURE)
+      } else {
+        throw error
+      }
+    }
+
+    response.redirect().toRoute('sites.show', { id: site.id })
+  }
+
+  /**
    * Supprime un site du client
    */
   async destroy(ctx: HttpContext) {
-    const { response, session } = ctx
+    const { response, session, logger } = ctx
     const site = await this.findOwnSite(ctx)
 
     try {
       await deleteSite(site)
     } catch (error) {
       if (!(error instanceof DokployError)) throw error
-      session.flash('error', `Suppression annulée : ${error.message}`)
+      logger.error({ err: error }, `Suppression du site ${site.id} impossible`)
+      session.flash('error', `Suppression annulée. ${TECHNICAL_FAILURE}`)
       return response.redirect().toRoute('sites.show', { id: site.id })
     }
 

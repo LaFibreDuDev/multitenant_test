@@ -3,6 +3,7 @@ import { Secret } from '@adonisjs/core/helpers'
 import Customer from '#models/customer'
 import Tenant from '#models/tenant'
 import User from '#models/user'
+import { dns } from '#services/dns_service'
 import env from '#start/env'
 
 /**
@@ -52,6 +53,11 @@ export async function createSite(attrs: {
 }
 
 /**
+ * Adresse du serveur configurée par `fakeDokploy`
+ */
+export const SERVER_IP_DE_TEST = '203.0.113.10'
+
+/**
  * Remplace fetch par un faux Dokploy : aucun appel réseau réel. Les appels sont
  * enregistrés. `restore` remet fetch et la configuration en place.
  */
@@ -61,6 +67,8 @@ export function fakeDokploy({ fail = false } = {}) {
   const configuration = {
     DOKPLOY_URL: 'http://dokploy.test',
     DOKPLOY_API_KEY: new Secret('cle-de-test'),
+    DOKPLOY_APP_ID: 'app_test',
+    SERVER_IP: SERVER_IP_DE_TEST,
   }
   const previous = Object.keys(configuration).map((key) => [key, env.get(key as 'DOKPLOY_URL')])
   for (const [key, value] of Object.entries(configuration)) env.set(key as any, value as any)
@@ -84,6 +92,33 @@ export function fakeDokploy({ fail = false } = {}) {
         // env.set écrirait la chaîne « undefined » dans process.env
         if (value === undefined) delete process.env[key as string]
       }
+    },
+  }
+}
+
+/**
+ * Remplace les lectures DNS : aucune résolution réelle. Les noms interrogés
+ * sont enregistrés. Les valeurs de `records` peuvent être modifiées en cours de
+ * test. `restore` remet les vraies lectures en place.
+ */
+export function fakeDns(records: { a?: string[]; txt?: string[][] } = {}) {
+  const queries: { type: 'a' | 'txt'; name: string }[] = []
+  const original = { ...dns }
+
+  dns.a = async (host) => {
+    queries.push({ type: 'a', name: host })
+    return records.a ?? []
+  }
+  dns.txt = async (name) => {
+    queries.push({ type: 'txt', name })
+    return records.txt ?? []
+  }
+
+  return {
+    records,
+    queries,
+    restore() {
+      Object.assign(dns, original)
     },
   }
 }

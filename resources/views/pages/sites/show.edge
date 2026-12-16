@@ -54,6 +54,20 @@
             </tbody>
           </table>
         </div>
+
+        @form({
+          route: 'sites.activate',
+          routeParams: { id: site.id },
+          method: 'POST',
+          style: 'margin-top: 16px;',
+          'x-data': '{ submitting: false }',
+          'x-on:submit': 'submitting = true'
+        })
+          @button({ type: 'submit', variant: 'primary', 'x-bind:disabled': 'submitting' })
+            @svg('lucide:globe', { width: 14, height: 14 })
+            <span x-text="submitting ? 'Vérification…' : 'Vérifier et activer'">Vérifier et activer</span>
+          @end
+        @end
       @end
     @end
   @end
