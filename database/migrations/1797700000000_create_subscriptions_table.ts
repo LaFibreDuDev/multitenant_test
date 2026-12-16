@@ -29,7 +29,7 @@ export default class extends BaseSchema {
       table.string('status').notNullable()
       table.string('billing_interval').notNullable()
       table.timestamp('current_period_end').nullable()
-      // Date de fin prévue après une résiliation
+      // Date de fin : prévue après une résiliation, puis effective
       table.timestamp('ends_at').nullable()
 
       table.timestamp('created_at').notNullable()

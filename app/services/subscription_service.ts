@@ -102,7 +102,11 @@ async function saveSubscription(stripeSubscriptionId: string) {
       status: remote.status,
       billingInterval: item.price.recurring!.interval,
       currentPeriodEnd: periodEnd,
-      endsAt: toDate(remote.cancel_at) ?? (remote.cancel_at_period_end ? periodEnd : null),
+      // Date de fin effective si l'abonnement est terminé, sinon date prévue
+      endsAt:
+        toDate(remote.ended_at) ??
+        toDate(remote.cancel_at) ??
+        (remote.cancel_at_period_end ? periodEnd : null),
     }
   )
 }

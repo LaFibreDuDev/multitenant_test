@@ -258,6 +258,23 @@ test.group('Abonnement : webhook Stripe', (group) => {
     response.assertTextIncludes('en cours de confirmation')
   })
 
+  test('enregistre la date de fin effective d’une résiliation immédiate', async ({
+    client,
+    assert,
+    cleanup,
+  }) => {
+    const stripe = fakeStripe()
+    cleanup(() => stripe.restore())
+    await createCustomer({ stripeCustomerId: 'cus_1' })
+    const endedAt = PERIOD_END - 86_400
+    stripe.subscriptions.set('sub_1', stripeSubscription({ status: 'canceled', ended_at: endedAt }))
+
+    await webhook(client, 'customer.subscription.deleted', { id: 'sub_1' })
+
+    const subscription = await Subscription.query().firstOrFail()
+    assert.equal(subscription.endsAt?.toSeconds(), endedAt)
+  })
+
   test('refuse une signature invalide', async ({ client, assert, cleanup }) => {
     const stripe = fakeStripe()
     cleanup(() => stripe.restore())
