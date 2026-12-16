@@ -1,0 +1,38 @@
+@layouts.auth()
+  <h1 class="auth__title">Administration</h1>
+  <p class="auth__sub">Connectez-vous pour gérer la plateforme.</p>
+  @form({
+    route: 'admin_session.store',
+    method: 'POST',
+    class: 'auth__form',
+    'x-data': '{ submitting: false }',
+    'x-on:submit': 'submitting = true',
+  })
+    @field.root({ name: 'email' })
+      @!field.label({ text: 'Email' })
+      @!input.control({
+        type: 'email',
+        autocomplete: 'username',
+        placeholder: 'vous@exemple.fr',
+      })
+      @!field.error()
+    @end
+    @field.root({ name: 'password' })
+      @!field.label({ text: 'Mot de passe' })
+      @!input.control({
+        type: 'password',
+        autocomplete: 'current-password',
+        placeholder: '••••••••',
+      })
+      @!field.error()
+    @end
+    @!button({
+      text: 'Se connecter',
+      type: 'submit',
+      block: true,
+      style: 'margin-top: 4px;',
+      'x-bind:disabled': 'submitting',
+      'x-text': "submitting ? 'Un instant…' : 'Se connecter'",
+    })
+  @end
+@end

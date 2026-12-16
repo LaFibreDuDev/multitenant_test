@@ -24,3 +24,21 @@ export const loginValidator = vine.create({
   email: email(),
   password: vine.string(),
 })
+
+/**
+ * Connexion administrateur. L'email n'est jamais mis en minuscules : il est
+ * comparé tel qu'il a été enregistré.
+ */
+export const adminLoginValidator = vine.create({
+  email: email(),
+  password: vine.string(),
+})
+
+/**
+ * Création d'un administrateur par la commande admin:create. Les valeurs sont
+ * rognées comme le fait le bodyparser à la connexion.
+ */
+export const createAdminValidator = vine.create({
+  email: email().trim().unique({ table: 'users', column: 'email' }),
+  password: password().trim(),
+})

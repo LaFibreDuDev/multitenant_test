@@ -39,6 +39,14 @@ router
       })
       .use(middleware.guest())
 
+    // Connexion des administrateurs, sans inscription
+    router
+      .group(() => {
+        router.get('admin/login', [controllers.AdminSession, 'create'])
+        router.post('admin/login', [controllers.AdminSession, 'store'])
+      })
+      .use(middleware.guest({ guards: ['web'] }))
+
     router
       .group(() => {
         router.on('/dashboard').render('pages/dashboard').as('dashboard')
@@ -49,9 +57,9 @@ router
           .post('/tenants/:id/activate', [controllers.Tenants, 'activate'])
           .as('tenant.activate')
         router.delete('/tenants/:id', [controllers.Tenants, 'destroy']).as('tenant.destroy')
-        router.post('logout', [controllers.Session, 'destroy'])
+        router.post('admin/logout', [controllers.AdminSession, 'destroy'])
       })
-      .use(middleware.auth())
+      .use(middleware.auth({ guards: ['web'] }))
   })
   .domain(appDomain)
 
