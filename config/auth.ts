@@ -32,6 +32,16 @@ const authConfig = defineConfig({
         model: () => import('#models/user'),
       }),
     }),
+
+    /**
+     * Guard des clients, distinct de celui des administrateurs.
+     */
+    customer: sessionGuard({
+      useRememberMeTokens: false,
+      provider: sessionUserProvider({
+        model: () => import('#models/customer'),
+      }),
+    }),
   },
 })
 

@@ -7,17 +7,40 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class CustomerSchema extends BaseModel {
+  static $columns = ['createdAt', 'domainToken', 'email', 'fullName', 'id', 'password', 'updatedAt'] as const
+  $columns = CustomerSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare domainToken: string
+  @column()
+  declare email: string
+  @column()
+  declare fullName: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column({ serializeAs: null })
+  declare password: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
+}
+
 export class TenantSchema extends BaseModel {
-  static $columns = ['createdAt', 'dokployDomainId', 'host', 'id', 'status', 'tenantId', 'updatedAt'] as const
+  static $columns = ['createdAt', 'customerId', 'dokployDomainId', 'host', 'id', 'lastActivationAttemptAt', 'status', 'tenantId', 'updatedAt'] as const
   $columns = TenantSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime | null
+  @column()
+  declare customerId: number | null
   @column()
   declare dokployDomainId: string | null
   @column()
   declare host: string
   @column({ isPrimary: true })
   declare id: number
+  @column.dateTime()
+  declare lastActivationAttemptAt: DateTime | null
   @column()
   declare status: string
   @column()
