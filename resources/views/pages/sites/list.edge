@@ -1,6 +1,6 @@
 {{--
   Sites du client connecté. Les données viennent de SitesController.index
-  (variable `sites`).
+  (variables `sites` et `quota`).
 --}}
 @layouts.customer({ title: 'Mes sites' })
   @page({ title: 'Mes sites' })
@@ -10,6 +10,15 @@
         Nouveau site
       @end
     @end
+
+    <p style="margin-bottom: 12px; font-size: 14px; color: var(--muted);">
+      Offre {{ quota.planName }} : {{ quota.used }} site{{ quota.used > 1 ? 's' : '' }} en ligne sur {{ quota.max }}.
+      @if(quota.reached)
+        @link({ route: 'pricing' })
+          Voir les offres
+        @end
+      @end
+    </p>
 
     @if(sites.length === 0)
       <div class="panel">

@@ -1,8 +1,8 @@
 import Tenant from '#models/tenant'
 import { DnsNotReadyError, DokployError } from '#services/dokploy_service'
+import { activateWithinQuota, siteQuota } from '#services/quota_service'
 import {
   ActivationError,
-  activateSite,
   assertHostAvailable,
   createSite,
   deleteSite,
@@ -11,6 +11,10 @@ import env from '#start/env'
 import { createTenantValidator } from '#validators/tenant'
 import type { HttpContext } from '@adonisjs/core/http'
 
+/**
+ * Sites déclarés (en attente ou en ligne), quelle que soit l'offre : un garde-fou
+ * contre les abus. La limite des sites en ligne dépend de l'offre (quota_service).
+ */
 const MAX_SITES = 5
 
 const TECHNICAL_FAILURE =
@@ -26,7 +30,8 @@ export default class SitesController {
   async index({ view, auth }: HttpContext) {
     const customer = auth.use('customer').getUserOrFail()
     const sites = await Tenant.query().where('customerId', customer.id).orderBy('id', 'asc')
-    return view.render('pages/sites/list', { sites })
+    const quota = await siteQuota(customer.id)
+    return view.render('pages/sites/list', { sites, quota })
   }
 
   /**
@@ -67,6 +72,7 @@ export default class SitesController {
       site,
       serverIp: env.get('SERVER_IP'),
       domainToken: customer.domainToken,
+      quota: await siteQuota(customer.id),
     })
   }
 
@@ -79,7 +85,7 @@ export default class SitesController {
     const customer = ctx.auth.use('customer').getUserOrFail()
 
     try {
-      await activateSite(site, { requireOwnershipToken: customer.domainToken })
+      await activateWithinQuota(site, customer)
       session.flash('success', `Le site ${site.host} a été activé.`)
     } catch (error) {
       if (error instanceof ActivationError || error instanceof DnsNotReadyError) {

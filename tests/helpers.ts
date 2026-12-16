@@ -1,3 +1,4 @@
+import Subscription from '#models/subscription'
 import { randomUUID } from 'node:crypto'
 import { DEFAULT_PLANS } from '#database/migrations/1797500000000_create_plans_table'
 import Plan from '#models/plan'
@@ -226,4 +227,20 @@ export function fakeStripe() {
       stripeService.client = original
     },
   }
+}
+
+/**
+ * Abonne un client à une offre, sans passer par Stripe.
+ */
+export async function subscribe(customer: Customer, slug: string, status = 'active') {
+  if (!(await Plan.findBy('slug', slug))) await createDefaultPlans()
+  const plan = await Plan.findByOrFail('slug', slug)
+
+  return Subscription.create({
+    customerId: customer.id,
+    planId: plan.id,
+    stripeSubscriptionId: `sub_${randomUUID()}`,
+    status,
+    billingInterval: 'month',
+  })
 }

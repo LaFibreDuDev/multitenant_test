@@ -1,6 +1,6 @@
 {{--
   Détail d'un site du client (SitesController.show) : variables `site`,
-  `serverIp` et `domainToken`.
+  `serverIp`, `domainToken` et `quota`.
 --}}
 @layouts.customer({ title: site.host })
   @page({
@@ -55,17 +55,32 @@
           </table>
         </div>
 
-        @form({
-          route: 'sites.activate',
-          routeParams: { id: site.id },
-          method: 'POST',
-          style: 'margin-top: 16px;',
-          'x-data': '{ submitting: false }',
-          'x-on:submit': 'submitting = true'
-        })
-          @button({ type: 'submit', variant: 'primary', 'x-bind:disabled': 'submitting' })
-            @svg('lucide:globe', { width: 14, height: 14 })
-            <span x-text="submitting ? 'Vérification…' : 'Vérifier et activer'">Vérifier et activer</span>
+        @if(quota.reached)
+          <p style="margin-top: 16px;">
+            @if(quota.max === 0)
+              Votre offre {{ quota.planName }} permet de prévisualiser ce site, pas de le mettre en ligne sur votre domaine.
+            @else
+              Votre offre {{ quota.planName }} permet {{ quota.max }} site{{ quota.max > 1 ? 's' : '' }} en ligne, et vous avez atteint cette limite.
+            @end
+          </p>
+          <div>
+            @link({ route: 'pricing', class: 'btn btn--primary btn--sm' })
+              Voir les offres
+            @end
+          </div>
+        @else
+          @form({
+            route: 'sites.activate',
+            routeParams: { id: site.id },
+            method: 'POST',
+            style: 'margin-top: 16px;',
+            'x-data': '{ submitting: false }',
+            'x-on:submit': 'submitting = true'
+          })
+            @button({ type: 'submit', variant: 'primary', 'x-bind:disabled': 'submitting' })
+              @svg('lucide:globe', { width: 14, height: 14 })
+              <span x-text="submitting ? 'Vérification…' : 'Vérifier et activer'">Vérifier et activer</span>
+            @end
           @end
         @end
       @end

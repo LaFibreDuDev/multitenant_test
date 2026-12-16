@@ -136,6 +136,11 @@ Un client connecté choisit une offre sur `/tarifs` et paie sur la page Stripe C
 est enregistré à la réception du webhook, jamais au retour du navigateur. Il est visible dans
 « Mon abonnement ».
 
+Le nombre de sites **en ligne** dépend de l'offre (`plans.max_active_sites`) : Découverte 0,
+Solo 1, Pro 5. Tout client peut déclarer 5 sites et les prévisualiser. Les droits sont ouverts par un
+abonnement actif, en essai ou en retard de paiement. Quand un abonnement se termine, les sites déjà
+en ligne le restent, mais aucune nouvelle activation n'est possible. L'administrateur n'est pas limité.
+
 Mise en place, pour chaque environnement :
 
 1. renseigner `STRIPE_SECRET_KEY` (bac à sable hors production) ;
@@ -353,7 +358,7 @@ Les clients ne voient pas le détail des erreurs Dokploy : il est dans les journ
   le domaine principal (`/<id>`) ;
 - pas de vérification de l'email ni de mot de passe oublié ;
 - pas de limitation des tentatives de connexion et d'inscription ;
-- le nombre de sites n'est pas encore limité selon l'offre (étape 4) ;
+- la fin d'un abonnement ne met pas hors ligne les sites déjà activés ;
 - pas de changement d'offre ni de résiliation depuis le site (étape 5) ;
 - les litiges et remboursements Stripe ne sont pas traités ;
 - aucune TVA n'est calculée : l'application suppose une franchise en base (mention ajoutée aux

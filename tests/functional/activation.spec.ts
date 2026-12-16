@@ -13,6 +13,7 @@ import {
   fakeDns,
   fakeDokploy,
   SERVER_IP_DE_TEST,
+  subscribe,
 } from '#tests/helpers'
 
 const MESSAGE_GENERIQUE =
@@ -38,6 +39,7 @@ async function activerEnAdmin(client: ApiClient, site: Tenant) {
  */
 async function preparer(cleanup: (callback: () => void) => void, options: { fail?: boolean } = {}) {
   const customer = await createCustomer()
+  await subscribe(customer, 'pro')
   const site = await createSite({ host: 'a.fr', customerId: customer.id })
   const dns = fakeDns({ a: [SERVER_IP_DE_TEST], txt: [[customer.domainToken]] })
   const dokploy = fakeDokploy(options)
@@ -229,6 +231,7 @@ test.group("Activation d'un site par son client", (group) => {
 
   test('la page d’un site en attente propose l’activation', async ({ client }) => {
     const customer = await createCustomer()
+    await subscribe(customer, 'solo')
     const site = await createSite({ host: 'a.fr', customerId: customer.id })
 
     const res = await client.get(`/sites/${site.id}`).withGuard('customer').loginAs(customer)
