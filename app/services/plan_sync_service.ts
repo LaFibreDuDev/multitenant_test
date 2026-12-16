@@ -1,4 +1,5 @@
 import Plan from '#models/plan'
+import { syncPortalConfiguration } from '#services/portal_service'
 import { stripe } from '#services/stripe_service'
 import type Stripe from 'stripe'
 
@@ -76,7 +77,8 @@ async function syncPrice(
 }
 
 /**
- * Synchronise les offres payantes et enregistre leurs identifiants Stripe.
+ * Synchronise les offres payantes, enregistre leurs identifiants Stripe et
+ * configure le portail client.
  * Retourne une ligne par prix, pour le compte rendu.
  */
 export async function syncPlans() {
@@ -105,6 +107,8 @@ export async function syncPlans() {
 
     await plan.save()
   }
+
+  await syncPortalConfiguration(plans)
 
   return report
 }

@@ -147,6 +147,8 @@ export function fakeStripe() {
   const subscriptions = new Map<string, Record<string, any>>()
   const checkouts: Record<string, any>[] = []
   const customers: Record<string, any>[] = []
+  const portalConfigurations: Record<string, any>[] = []
+  const portalSessions: Record<string, any>[] = []
 
   const client = {
     // Signature réelle des webhooks : elle se vérifie sans réseau
@@ -170,6 +172,29 @@ export function fakeStripe() {
         async create(params: Record<string, any>) {
           checkouts.push(params)
           return { url: 'https://checkout.stripe.com/c/pay/cs_test_1' }
+        },
+      },
+    },
+    billingPortal: {
+      configurations: {
+        async list() {
+          return { data: portalConfigurations }
+        },
+        async create(params: Record<string, any>) {
+          portalConfigurations.push({ ...params, id: `bpc_${portalConfigurations.length + 1}` })
+          return portalConfigurations.at(-1)
+        },
+        async update(id: string, params: Record<string, any>) {
+          return Object.assign(
+            portalConfigurations.find((c) => c.id === id)!,
+            params
+          )
+        },
+      },
+      sessions: {
+        async create(params: Record<string, any>) {
+          portalSessions.push(params)
+          return { url: 'https://billing.stripe.com/p/session/test_1' }
         },
       },
     },
@@ -223,6 +248,8 @@ export function fakeStripe() {
     subscriptions,
     checkouts,
     customers,
+    portalConfigurations,
+    portalSessions,
     restore() {
       stripeService.client = original
     },

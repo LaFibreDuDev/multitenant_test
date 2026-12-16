@@ -141,6 +141,11 @@ Solo 1, Pro 5. Tout client peut déclarer 5 sites et les prévisualiser. Les dro
 abonnement actif, en essai ou en retard de paiement. Quand un abonnement se termine, les sites déjà
 en ligne le restent, mais aucune nouvelle activation n'est possible. L'administrateur n'est pas limité.
 
+Un client qui a déjà payé gère son abonnement sur le portail Stripe, ouvert depuis « Mon
+abonnement » : passage à une offre supérieure (immédiat, différence débitée), offre inférieure et
+résiliation (à la fin de la période), carte, adresse et factures. La configuration du portail est
+créée par `stripe:sync` : relancer la commande après une mise à jour de l'application.
+
 Mise en place, pour chaque environnement :
 
 1. renseigner `STRIPE_SECRET_KEY` (bac à sable hors production) ;
@@ -359,7 +364,7 @@ Les clients ne voient pas le détail des erreurs Dokploy : il est dans les journ
 - pas de vérification de l'email ni de mot de passe oublié ;
 - pas de limitation des tentatives de connexion et d'inscription ;
 - la fin d'un abonnement ne met pas hors ligne les sites déjà activés ;
-- pas de changement d'offre ni de résiliation depuis le site (étape 5) ;
+- un changement d'offre programmé pour la fin de période n'est visible que sur le portail Stripe ;
 - les litiges et remboursements Stripe ne sont pas traités ;
 - aucune TVA n'est calculée : l'application suppose une franchise en base (mention ajoutée aux
   factures à la création du client Stripe). En cas d'assujettissement, il faudra ajouter un taux.

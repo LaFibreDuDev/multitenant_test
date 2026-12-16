@@ -23,6 +23,7 @@ export type ScannedRoutes = {
     'sites.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'subscription.show': { paramsTuple?: []; params?: {} }
     'subscription.store': { paramsTuple?: []; params?: {} }
+    'subscription.portal': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'admin_session.store': { paramsTuple?: []; params?: {} }
@@ -77,6 +78,7 @@ export type ScannedRoutes = {
     'sites.store': { paramsTuple?: []; params?: {} }
     'sites.activate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'subscription.store': { paramsTuple?: []; params?: {} }
+    'subscription.portal': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'admin_session.store': { paramsTuple?: []; params?: {} }
     'tenant.store': { paramsTuple?: []; params?: {} }

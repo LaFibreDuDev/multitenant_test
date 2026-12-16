@@ -1,3 +1,4 @@
+import { openPortal } from '#services/portal_service'
 import { StripeConfigError } from '#services/stripe_service'
 import {
   currentSubscription,
@@ -6,6 +7,14 @@ import {
 } from '#services/subscription_service'
 import { checkoutValidator } from '#validators/subscription'
 import type { HttpContext } from '@adonisjs/core/http'
+
+/**
+ * Vrai pour une panne ou un refus venant de Stripe ou de sa configuration.
+ */
+function isStripeFailure(error: unknown) {
+  const isStripe = (error as { type?: string }).type?.startsWith('Stripe')
+  return error instanceof StripeConfigError || Boolean(isStripe)
+}
 
 /**
  * Abonnement du client connecté.
@@ -20,6 +29,7 @@ export default class SubscriptionsController {
 
     return view.render('pages/subscription/show', {
       subscription,
+      hasStripeAccount: customer.stripeCustomerId !== null,
       returning: request.input('retour') === '1',
     })
   }
@@ -42,11 +52,32 @@ export default class SubscriptionsController {
         return response.redirect().toRoute(hasSubscription ? 'subscription.show' : 'pricing')
       }
 
-      const isStripe = (error as { type?: string }).type?.startsWith('Stripe')
-      if (!(error instanceof StripeConfigError) && !isStripe) throw error
+      if (!isStripeFailure(error)) throw error
       logger.error({ err: error }, 'Ouverture du paiement impossible')
       session.flash('error', 'Le paiement est momentanément indisponible. Réessayez plus tard.')
       return response.redirect().toRoute('pricing')
+    }
+  }
+
+  /**
+   * Envoie le client sur le portail Stripe
+   */
+  async portal({ response, session, auth, logger }: HttpContext) {
+    const customer = auth.use('customer').getUserOrFail()
+
+    try {
+      const url = await openPortal(customer)
+      return response.redirect().withQs(false).toPath(url)
+    } catch (error) {
+      if (error instanceof SubscriptionError) {
+        session.flash('error', error.message)
+      } else if (isStripeFailure(error)) {
+        logger.error({ err: error }, 'Ouverture du portail impossible')
+        session.flash('error', "La gestion en ligne n'est pas disponible pour le moment.")
+      } else {
+        throw error
+      }
+      return response.redirect().toRoute('subscription.show')
     }
   }
 }

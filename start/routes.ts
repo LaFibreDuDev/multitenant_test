@@ -58,6 +58,9 @@ router
           .where('id', router.matchers.number())
         router.get('abonnement', [controllers.Subscriptions, 'show']).as('subscription.show')
         router.post('abonnement', [controllers.Subscriptions, 'store']).as('subscription.store')
+        router
+          .post('abonnement/portail', [controllers.Subscriptions, 'portal'])
+          .as('subscription.portal')
         router.post('logout', [controllers.Session, 'destroy'])
       })
       .use(middleware.auth({ guards: ['customer'] }))

@@ -197,6 +197,25 @@ test.group('Abonnement : webhook Stripe', (group) => {
     assert.equal(all[0].status, 'canceled')
   })
 
+  test('suit un changement d’offre fait depuis le portail', async ({ client, assert, cleanup }) => {
+    const stripe = fakeStripe()
+    cleanup(() => stripe.restore())
+    await createCustomer({ stripeCustomerId: 'cus_1' })
+    stripe.subscriptions.set('sub_1', stripeSubscription())
+    await webhook(client, 'customer.subscription.created', { id: 'sub_1' })
+
+    const item = {
+      current_period_end: PERIOD_END,
+      price: { id: 'price_pro_an', product: 'multitenant_pro', recurring: { interval: 'year' } },
+    }
+    stripe.subscriptions.set('sub_1', stripeSubscription({ items: { data: [item] } }))
+    await webhook(client, 'customer.subscription.updated', { id: 'sub_1' })
+
+    const subscription = await Subscription.query().preload('plan').firstOrFail()
+    assert.equal(subscription.plan?.slug, 'pro')
+    assert.equal(subscription.billingInterval, 'year')
+  })
+
   test('refuse une signature invalide', async ({ client, assert, cleanup }) => {
     const stripe = fakeStripe()
     cleanup(() => stripe.restore())

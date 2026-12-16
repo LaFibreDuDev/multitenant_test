@@ -98,6 +98,32 @@ test.group('stripe:sync', (group) => {
     assert.equal(stripe.products.get('multitenant_solo')!.name, 'Artisan')
   })
 
+  test('configure le portail client sans le dupliquer', async ({ assert, cleanup }) => {
+    const stripe = fakeStripe()
+    cleanup(() => stripe.restore())
+
+    await sync()
+    const command = await sync()
+
+    command.assertSucceeded()
+    assert.lengthOf(stripe.portalConfigurations, 1)
+    const [{ features, metadata }] = stripe.portalConfigurations
+    assert.equal(metadata.app, 'multitenant')
+    assert.equal(features.subscription_cancel.mode, 'at_period_end')
+    assert.equal(features.subscription_update.proration_behavior, 'always_invoice')
+    assert.notInclude(features.customer_update.allowed_updates, 'email')
+
+    const solo = await plan('solo')
+    const pro = await plan('pro')
+    assert.deepEqual(features.subscription_update.products, [
+      {
+        product: solo.stripeProductId,
+        prices: [solo.stripePriceMonthlyId, solo.stripePriceYearlyId],
+      },
+      { product: pro.stripeProductId, prices: [pro.stripePriceMonthlyId, pro.stripePriceYearlyId] },
+    ])
+  })
+
   test('demande confirmation avec une clé de production', async ({ assert, cleanup }) => {
     const stripe = fakeStripe()
     cleanup(() => stripe.restore())

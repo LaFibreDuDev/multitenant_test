@@ -1,6 +1,6 @@
 {{--
   Abonnement du client (SubscriptionsController.show) : variables
-  `subscription` et `returning`.
+  `subscription`, `hasStripeAccount` et `returning`.
 --}}
 @let(statuses = {
   active: 'Actif',
@@ -35,6 +35,25 @@
               Voir les offres
             @end
           </div>
+        @end
+      @end
+
+      @if(hasStripeAccount)
+        @form({
+          route: 'subscription.portal',
+          method: 'POST',
+          style: 'margin-top: 16px;',
+          'x-data': '{ submitting: false }',
+          'x-on:submit': 'submitting = true'
+        })
+          @if(subscription)
+            <p style="margin-bottom: 12px; font-size: 14px; color: var(--muted);">
+              Changer d'offre ou de carte, consulter les factures ou résilier, sur la page sécurisée de Stripe.
+            </p>
+          @end
+          @button({ type: 'submit', variant: 'secondary', 'x-bind:disabled': 'submitting' })
+            {{ subscription ? 'Gérer mon abonnement' : 'Voir mes factures' }}
+          @end
         @end
       @end
     </div>
