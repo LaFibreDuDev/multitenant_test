@@ -21,6 +21,9 @@
         @!logo({ size: 28 })
         <div class="header__right">
           @!themeToggle()
+          @navLink({ route: 'pricing', class: 'btn btn--ghost btn--sm' })
+            Tarifs
+          @end
           @if(auth?.use('customer').isAuthenticated)
             @link({ route: 'sites.index', class: 'btn btn--primary btn--sm' })
               Mes sites

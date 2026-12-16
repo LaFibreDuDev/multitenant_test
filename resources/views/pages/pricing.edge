@@ -1,0 +1,59 @@
+{{--
+  Grille tarifaire. Les offres sont décrites ici : le paiement n'existe pas
+  encore, les prix sont indicatifs.
+--}}
+@let(plans = [
+  {
+    name: 'Découverte',
+    audience: 'Pour essayer',
+    monthly: 0,
+    yearly: null,
+    cta: 'Commencer gratuitement',
+    features: ['Aperçu de votre site', 'Pas de domaine personnalisé']
+  },
+  {
+    name: 'Solo',
+    audience: 'Indépendant, artisan, association',
+    monthly: 9,
+    yearly: 90,
+    cta: 'Choisir Solo',
+    features: ['1 site en ligne sur votre domaine', 'HTTPS automatique', 'Support par e-mail']
+  },
+  {
+    name: 'Pro',
+    audience: 'Plusieurs activités, freelance web',
+    monthly: 24,
+    yearly: 240,
+    cta: 'Choisir Pro',
+    featured: true,
+    features: ['5 sites en ligne sur vos domaines', 'HTTPS automatique', 'Support e-mail prioritaire']
+  }
+])
+@let(isCustomer = auth?.use('customer').isAuthenticated)
+
+@layouts.marketing()
+  <main class="pricing">
+    @page({
+      title: 'Tarifs',
+      description: 'Créez votre site gratuitement, payez seulement pour le mettre en ligne sur votre domaine.'
+    })
+      <div class="pricing__grid">
+        @each(plan in plans)
+          @pricing.card(plan)
+            @link({
+              route: isCustomer ? 'sites.index' : 'new_account.create',
+              class: `btn btn--block ${plan.featured ? 'btn--primary' : 'btn--secondary'}`
+            })
+              {{ isCustomer ? 'Voir mes sites' : plan.cta }}
+            @end
+          @end
+        @end
+      </div>
+
+      <p class="pricing__note">
+        Tarifs indicatifs : le paiement n'est pas encore disponible. Le nom de domaine reste à votre
+        charge, chez le fournisseur de votre choix.
+      </p>
+    @end
+  </main>
+@end

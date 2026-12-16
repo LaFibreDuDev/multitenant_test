@@ -817,6 +817,77 @@ input {
 }
 
 /* ==========================================================================
+   Pricing
+   ========================================================================== */
+.pricing {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding-top: 70px;
+}
+.pricing__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.plan--featured {
+  border-color: var(--ink);
+  box-shadow: 0 36px 70px -46px rgba(10, 10, 11, 0.45);
+}
+.plan__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.plan__name {
+  font-size: 17px;
+  font-weight: 600;
+}
+.plan__badge {
+  color: var(--ink);
+}
+.plan__audience,
+.plan__yearly,
+.pricing__note {
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.plan__price {
+  font-family: var(--serif);
+  font-size: 40px;
+  line-height: 1.1;
+}
+.plan__price span {
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.plan__features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+}
+.plan__features li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.pricing__note {
+  margin-top: 24px;
+  text-align: center;
+}
+
+/* ==========================================================================
    Flash alerts (toast-style card, server-rendered, Alpine.js animated)
    ========================================================================== */
 .flash-container {

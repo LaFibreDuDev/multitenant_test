@@ -1,0 +1,40 @@
+{{--
+  Une offre de la grille tarifaire. Le slot principal reçoit le bouton d'action.
+
+  @pricing.card({ name, audience, monthly, yearly, features, featured })
+--}}
+@let(featured = $props.get('featured'))
+
+<article class="panel plan {{ featured ? 'plan--featured' : '' }}">
+  <header>
+    <div class="plan__top">
+      <h2 class="plan__name">{{ $props.get('name') }}</h2>
+      @if(featured)
+        <span class="tag plan__badge">Recommandé</span>
+      @end
+    </div>
+    <p class="plan__audience">{{ $props.get('audience') }}</p>
+  </header>
+
+  <div>
+    <p class="plan__price">{{ $props.get('monthly') }} €<span> HT / mois</span></p>
+    <p class="plan__yearly">
+      @if($props.get('yearly'))
+        ou {{ $props.get('yearly') }} € HT / an (2 mois offerts)
+      @else
+        Gratuit, sans limite de durée
+      @end
+    </p>
+  </div>
+
+  <ul class="plan__features">
+    @each(feature in $props.get('features'))
+      <li>
+        @svg('lucide:check', { width: 15, height: 15 })
+        <span>{{ feature }}</span>
+      </li>
+    @end
+  </ul>
+
+  {{{ await $slots.main() }}}
+</article>
