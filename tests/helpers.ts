@@ -6,6 +6,7 @@ import Customer from '#models/customer'
 import Tenant from '#models/tenant'
 import User from '#models/user'
 import { dns } from '#services/dns_service'
+import { stripe as stripeService } from '#services/stripe_service'
 import env from '#start/env'
 
 /**
@@ -128,6 +129,69 @@ export function fakeDns(records: { a?: string[]; txt?: string[][] } = {}) {
     queries,
     restore() {
       Object.assign(dns, original)
+    },
+  }
+}
+
+/**
+ * Remplace Stripe par un catalogue en mémoire : aucun appel réseau. `restore`
+ * remet le vrai client en place.
+ */
+export function fakeStripe() {
+  const products = new Map<string, Record<string, any>>()
+  const prices: Record<string, any>[] = []
+  const original = stripeService.client
+
+  const client = {
+    products: {
+      async retrieve(id: string) {
+        const product = products.get(id)
+        if (!product)
+          throw Object.assign(new Error('No such product'), { code: 'resource_missing' })
+        return { ...product }
+      },
+      async create(params: Record<string, any>) {
+        products.set(params.id, { ...params, active: true })
+        return products.get(params.id)
+      },
+      async update(id: string, params: Record<string, any>) {
+        Object.assign(products.get(id)!, params)
+        return products.get(id)
+      },
+    },
+    prices: {
+      async list({ lookup_keys: keys }: { lookup_keys: string[] }) {
+        return { data: prices.filter((price) => keys.includes(price.lookup_key)) }
+      },
+      async create({ transfer_lookup_key: transfer, ...params }: Record<string, any>) {
+        if (transfer) {
+          for (const price of prices) {
+            if (price.lookup_key === params.lookup_key) price.lookup_key = null
+          }
+        }
+        const price: Record<string, any> = {
+          ...params,
+          id: `price_${prices.length + 1}`,
+          active: true,
+        }
+        prices.push(price)
+        return price
+      },
+      async update(id: string, params: Record<string, any>) {
+        return Object.assign(
+          prices.find((price) => price.id === id)!,
+          params
+        )
+      },
+    },
+  }
+  stripeService.client = () => client as any
+
+  return {
+    products,
+    prices,
+    restore() {
+      stripeService.client = original
     },
   }
 }

@@ -96,16 +96,18 @@ npm run typecheck
 
 ## Variables d'environnement
 
-| Variable          | Exemple en production              | Rôle                                              |
-| ----------------- | ---------------------------------- | ------------------------------------------------- |
-| `APP_KEY`         | résultat de `openssl rand -hex 32` | chiffrement des sessions et des cookies           |
-| `APP_URL`         | `https://plateforme.fr`            | définit le domaine principal                      |
-| `SESSION_DRIVER`  | `cookie`                           | stockage des sessions                             |
-| `DB_DATABASE`     | `db.sqlite3`                       | nom du fichier SQLite, dans `tmp/`                |
-| `DOKPLOY_URL`     | `https://dokploy.plateforme.fr`    | adresse du panneau Dokploy, sans `/api`           |
-| `DOKPLOY_API_KEY` | clé générée dans Dokploy           | authentification à l'API                          |
-| `DOKPLOY_APP_ID`  | identifiant de l'application       | application à laquelle rattacher les domaines     |
-| `SERVER_IP`       | `203.0.113.10`                     | IP publique attendue dans les enregistrements `A` |
+| Variable                | Exemple en production              | Rôle                                                |
+| ----------------------- | ---------------------------------- | --------------------------------------------------- |
+| `APP_KEY`               | résultat de `openssl rand -hex 32` | chiffrement des sessions et des cookies             |
+| `APP_URL`               | `https://plateforme.fr`            | définit le domaine principal                        |
+| `SESSION_DRIVER`        | `cookie`                           | stockage des sessions                               |
+| `DB_DATABASE`           | `db.sqlite3`                       | nom du fichier SQLite, dans `tmp/`                  |
+| `DOKPLOY_URL`           | `https://dokploy.plateforme.fr`    | adresse du panneau Dokploy, sans `/api`             |
+| `DOKPLOY_API_KEY`       | clé générée dans Dokploy           | authentification à l'API                            |
+| `DOKPLOY_APP_ID`        | identifiant de l'application       | application à laquelle rattacher les domaines       |
+| `STRIPE_SECRET_KEY`     | `rk_live_…`                        | clé restreinte Stripe (bac à sable hors production) |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_…`                          | vérification des webhooks Stripe                    |
+| `SERVER_IP`             | `203.0.113.10`                     | IP publique attendue dans les enregistrements `A`   |
 
 L'image Docker fixe déjà `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3333`, `LOG_LEVEL=info` et
 `TZ=UTC`. Ne changez pas le port : les domaines sont créés avec le port 3333.
@@ -117,7 +119,13 @@ L'image Docker fixe déjà `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3333`, `
 | `node ace admin:create`                 | crée un administrateur                            |
 | `node ace tenants:purge`                | supprime tous les sites et leurs domaines Dokploy |
 | `node ace tenants:purge --skip-dokploy` | supprime en base seulement, les domaines restent  |
+| `node ace stripe:sync`                  | reporte les offres et leurs tarifs dans Stripe    |
 | `node ace migration:run --force`        | applique les migrations en production             |
+
+`stripe:sync` crée dans Stripe un produit par offre payante et ses prix HT mensuel et annuel, et
+enregistre leurs identifiants dans la table `plans`. La base fait foi : après un changement de tarif,
+appliquez la migration puis relancez la commande. Un nouveau prix est créé et l'ancien archivé. La
+commande peut être relancée sans créer de doublon, et demande confirmation avec une clé de production.
 
 `tenants:purge` demande une confirmation (`--force` pour s'en passer) et conserve les comptes.
 

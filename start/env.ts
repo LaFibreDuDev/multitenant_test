@@ -33,4 +33,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   DOKPLOY_API_KEY: Env.schema.secret.optional(),
   DOKPLOY_APP_ID: Env.schema.string.optional(),
   SERVER_IP: Env.schema.string.optional({ format: 'host' }),
+
+  // Stripe
+  STRIPE_SECRET_KEY: Env.schema.secret.optional(),
+  STRIPE_WEBHOOK_SECRET: Env.schema.secret.optional(),
 })

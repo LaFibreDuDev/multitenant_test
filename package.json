@@ -76,7 +76,8 @@
     "edge.js": "^6.5.1",
     "luxon": "^3.7.2",
     "proxy-addr": "^2.0.8",
-    "reflect-metadata": "^0.2.2"
+    "reflect-metadata": "^0.2.2",
+    "stripe": "^23.3.0"
   },
   "hotHook": {
     "boundaries": [

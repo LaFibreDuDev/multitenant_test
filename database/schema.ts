@@ -27,7 +27,7 @@ export class CustomerSchema extends BaseModel {
 }
 
 export class PlanSchema extends BaseModel {
-  static $columns = ['audience', 'createdAt', 'features', 'id', 'isFeatured', 'maxActiveSites', 'monthlyPriceCents', 'name', 'position', 'slug', 'updatedAt', 'yearlyPriceCents'] as const
+  static $columns = ['audience', 'createdAt', 'features', 'id', 'isFeatured', 'maxActiveSites', 'monthlyPriceCents', 'name', 'position', 'slug', 'stripePriceMonthlyId', 'stripePriceYearlyId', 'stripeProductId', 'updatedAt', 'yearlyPriceCents'] as const
   $columns = PlanSchema.$columns
   @column()
   declare audience: string
@@ -49,6 +49,12 @@ export class PlanSchema extends BaseModel {
   declare position: number
   @column()
   declare slug: string
+  @column()
+  declare stripePriceMonthlyId: string | null
+  @column()
+  declare stripePriceYearlyId: string | null
+  @column()
+  declare stripeProductId: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
   @column()
