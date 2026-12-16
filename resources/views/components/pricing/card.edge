@@ -19,14 +19,14 @@
   {{-- `periode` vient de la page. L'offre gratuite n'a qu'un seul prix. --}}
   <div {{{ plan.yearlyPrice ? `x-show="periode === 'mensuel'"` : '' }}}>
     <p class="plan__price">
-      {{ plan.monthlyPrice }} €<span> HT / mois</span>
+      {{ plan.monthlyPrice }} €<span> / mois</span>
     </p>
     <p class="plan__period">{{ plan.isFree ? 'Gratuit, sans limite de durée' : 'Facturé chaque mois' }}</p>
   </div>
 
   @if(plan.yearlyPrice)
     <div x-show="periode === 'annuel'" x-cloak>
-      <p class="plan__price">{{ plan.yearlyPrice }} €<span> HT / an</span></p>
+      <p class="plan__price">{{ plan.yearlyPrice }} €<span> / an</span></p>
       <p class="plan__period">Soit {{ plan.yearlyPricePerMonth }} € par mois{{ plan.freeMonths ? `, ${plan.freeMonths} mois offerts` : '' }}</p>
     </div>
   @end

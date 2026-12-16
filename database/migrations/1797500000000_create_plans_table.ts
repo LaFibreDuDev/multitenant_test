@@ -2,7 +2,7 @@ import { BaseSchema } from '@adonisjs/lucid/schema'
 
 /**
  * Offres insérées à la création de la table, en production comme en
- * développement. Prix HT en centimes. Pour changer une offre ensuite, écrire
+ * développement. Prix en centimes. Pour changer une offre ensuite, écrire
  * une nouvelle migration : celle-ci ne sera pas rejouée.
  */
 export const DEFAULT_PLANS = [

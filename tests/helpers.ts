@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { DEFAULT_PLANS } from '#database/migrations/1797500000000_create_plans_table'
 import Plan from '#models/plan'
 import { Secret } from '@adonisjs/core/helpers'
+import Stripe from 'stripe'
 import Customer from '#models/customer'
 import Tenant from '#models/tenant'
 import User from '#models/user'
@@ -141,8 +142,36 @@ export function fakeStripe() {
   const products = new Map<string, Record<string, any>>()
   const prices: Record<string, any>[] = []
   const original = stripeService.client
+  // Abonnements tels que Stripe les rendrait, et sessions Checkout demandées
+  const subscriptions = new Map<string, Record<string, any>>()
+  const checkouts: Record<string, any>[] = []
+  const customers: Record<string, any>[] = []
 
   const client = {
+    // Signature réelle des webhooks : elle se vérifie sans réseau
+    webhooks: new Stripe('sk_test_factice').webhooks,
+    customers: {
+      async create(params: Record<string, any>) {
+        customers.push({ ...params, id: `cus_${customers.length + 1}` })
+        return customers.at(-1)
+      },
+    },
+    subscriptions: {
+      async retrieve(id: string) {
+        return structuredClone(subscriptions.get(id)!)
+      },
+      async list({ customer }: { customer: string }) {
+        return { data: [...subscriptions.values()].filter((s) => s.customer === customer) }
+      },
+    },
+    checkout: {
+      sessions: {
+        async create(params: Record<string, any>) {
+          checkouts.push(params)
+          return { url: 'https://checkout.stripe.com/c/pay/cs_test_1' }
+        },
+      },
+    },
     products: {
       async retrieve(id: string) {
         const product = products.get(id)
@@ -190,6 +219,9 @@ export function fakeStripe() {
   return {
     products,
     prices,
+    subscriptions,
+    checkouts,
+    customers,
     restore() {
       stripeService.client = original
     },

@@ -40,6 +40,9 @@ router
       })
       .use(middleware.guest({ guards: ['customer'] }))
 
+    // Appelé par Stripe : authentifié par la signature, sans jeton CSRF
+    router.post('webhooks/stripe', [controllers.StripeWebhooks, 'handle']).as('stripe.webhook')
+
     // Espace des clients
     router
       .group(() => {
@@ -53,6 +56,8 @@ router
         router
           .delete('sites/:id', [controllers.Sites, 'destroy'])
           .where('id', router.matchers.number())
+        router.get('abonnement', [controllers.Subscriptions, 'show']).as('subscription.show')
+        router.post('abonnement', [controllers.Subscriptions, 'store']).as('subscription.store')
         router.post('logout', [controllers.Session, 'destroy'])
       })
       .use(middleware.auth({ guards: ['customer'] }))

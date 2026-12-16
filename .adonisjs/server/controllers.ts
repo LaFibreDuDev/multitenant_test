@@ -11,5 +11,7 @@ export const controllers = {
   Pricing: () => import('#controllers/pricing_controller'),
   Session: () => import('#controllers/session_controller'),
   Sites: () => import('#controllers/sites_controller'),
+  StripeWebhooks: () => import('#controllers/stripe_webhooks_controller'),
+  Subscriptions: () => import('#controllers/subscriptions_controller'),
   Tenants: () => import('#controllers/tenants_controller'),
 }

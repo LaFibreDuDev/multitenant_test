@@ -1,6 +1,6 @@
 {{--
   Grille tarifaire. Les données viennent de PricingController.index (variables
-  `plans` et `freeMonths`). Le paiement n'existe pas encore.
+  `plans`, `freeMonths`, `subscription` et `testPayment`).
 --}}
 @let(isCustomer = auth?.use('customer').isAuthenticated)
 
@@ -15,19 +15,50 @@
       <div class="pricing__grid">
         @each(plan in plans)
           @pricing.card({ plan })
-            @link({
-              route: isCustomer ? 'sites.index' : 'new_account.create',
-              class: `btn btn--block ${plan.isFeatured ? 'btn--primary' : 'btn--secondary'}`
-            })
-              {{ isCustomer ? 'Voir mes sites' : plan.isFree ? 'Commencer gratuitement' : `Choisir ${plan.name}` }}
+            @let(classes = `btn btn--block ${plan.isFeatured ? 'btn--primary' : 'btn--secondary'}`)
+
+            @if(!isCustomer)
+              @link({ route: 'new_account.create', class: classes })
+                {{ plan.isFree ? 'Commencer gratuitement' : `Choisir ${plan.name}` }}
+              @end
+            @elseif(plan.isFree)
+              @link({ route: 'sites.index', class: classes })
+                Voir mes sites
+              @end
+            @elseif(subscription?.planId === plan.id)
+              @!button({ text: 'Votre offre actuelle', variant: 'secondary', block: true, disabled: true })
+            @elseif(subscription)
+              @link({ route: 'subscription.show', class: classes })
+                Voir mon abonnement
+              @end
+            @else
+              @form({
+                route: 'subscription.store',
+                method: 'POST',
+                'x-data': '{ submitting: false }',
+                'x-on:submit': 'submitting = true'
+              })
+                <input type="hidden" name="plan" value="{{ plan.slug }}" />
+                <input type="hidden" name="periode" value="mensuel" x-bind:value="periode" />
+                @button({
+                  type: 'submit',
+                  variant: plan.isFeatured ? 'primary' : 'secondary',
+                  block: true,
+                  'x-bind:disabled': 'submitting'
+                })
+                  Choisir {{ plan.name }}
+                @end
+              @end
             @end
           @end
         @end
       </div>
 
       <p class="pricing__note">
-        Tarifs indicatifs : le paiement n'est pas encore disponible. Le nom de domaine reste à votre
-        charge, chez le fournisseur de votre choix.
+        TVA non applicable, art. 293 B du CGI. Le nom de domaine reste à votre charge, chez le fournisseur de votre choix.
+        @if(testPayment)
+          Paiement de démonstration : aucune somme n'est débitée.
+        @end
       </p>
     @end
   </main>

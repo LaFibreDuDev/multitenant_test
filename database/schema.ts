@@ -8,7 +8,7 @@ import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
 export class CustomerSchema extends BaseModel {
-  static $columns = ['createdAt', 'domainToken', 'email', 'fullName', 'id', 'password', 'updatedAt'] as const
+  static $columns = ['createdAt', 'domainToken', 'email', 'fullName', 'id', 'password', 'stripeCustomerId', 'updatedAt'] as const
   $columns = CustomerSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -22,6 +22,8 @@ export class CustomerSchema extends BaseModel {
   declare id: number
   @column({ serializeAs: null })
   declare password: string
+  @column()
+  declare stripeCustomerId: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }
@@ -59,6 +61,31 @@ export class PlanSchema extends BaseModel {
   declare updatedAt: DateTime | null
   @column()
   declare yearlyPriceCents: number | null
+}
+
+export class SubscriptionSchema extends BaseModel {
+  static $columns = ['billingInterval', 'createdAt', 'currentPeriodEnd', 'customerId', 'endsAt', 'id', 'planId', 'status', 'stripeSubscriptionId', 'updatedAt'] as const
+  $columns = SubscriptionSchema.$columns
+  @column()
+  declare billingInterval: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare currentPeriodEnd: DateTime | null
+  @column()
+  declare customerId: number
+  @column.dateTime()
+  declare endsAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare planId: number | null
+  @column()
+  declare status: string
+  @column()
+  declare stripeSubscriptionId: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime | null
 }
 
 export class TenantSchema extends BaseModel {

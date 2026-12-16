@@ -14,12 +14,15 @@ export type ScannedRoutes = {
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
+    'stripe.webhook': { paramsTuple?: []; params?: {} }
     'sites.index': { paramsTuple?: []; params?: {} }
     'sites.create': { paramsTuple?: []; params?: {} }
     'sites.store': { paramsTuple?: []; params?: {} }
     'sites.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sites.activate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'sites.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'subscription.show': { paramsTuple?: []; params?: {} }
+    'subscription.store': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'admin_session.store': { paramsTuple?: []; params?: {} }
@@ -43,6 +46,7 @@ export type ScannedRoutes = {
     'sites.index': { paramsTuple?: []; params?: {} }
     'sites.create': { paramsTuple?: []; params?: {} }
     'sites.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'subscription.show': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'tenant.list': { paramsTuple?: []; params?: {} }
@@ -60,6 +64,7 @@ export type ScannedRoutes = {
     'sites.index': { paramsTuple?: []; params?: {} }
     'sites.create': { paramsTuple?: []; params?: {} }
     'sites.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'subscription.show': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'tenant.list': { paramsTuple?: []; params?: {} }
@@ -68,8 +73,10 @@ export type ScannedRoutes = {
   POST: {
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
+    'stripe.webhook': { paramsTuple?: []; params?: {} }
     'sites.store': { paramsTuple?: []; params?: {} }
     'sites.activate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'subscription.store': { paramsTuple?: []; params?: {} }
     'session.destroy': { paramsTuple?: []; params?: {} }
     'admin_session.store': { paramsTuple?: []; params?: {} }
     'tenant.store': { paramsTuple?: []; params?: {} }

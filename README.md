@@ -9,6 +9,7 @@ sans intervention d'un administrateur. Les domaines et leurs certificats HTTPS s
 - [Développement local](#développement-local)
 - [Variables d'environnement](#variables-denvironnement)
 - [Commandes](#commandes)
+- [Abonnements Stripe](#abonnements-stripe)
 - [Intégration continue](#intégration-continue)
 - [Déploiement avec Dokploy](#déploiement-avec-dokploy)
 - [Exploitation](#exploitation)
@@ -122,12 +123,36 @@ L'image Docker fixe déjà `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3333`, `
 | `node ace stripe:sync`                  | reporte les offres et leurs tarifs dans Stripe    |
 | `node ace migration:run --force`        | applique les migrations en production             |
 
-`stripe:sync` crée dans Stripe un produit par offre payante et ses prix HT mensuel et annuel, et
+`stripe:sync` crée dans Stripe un produit par offre payante et ses prix mensuel et annuel, et
 enregistre leurs identifiants dans la table `plans`. La base fait foi : après un changement de tarif,
 appliquez la migration puis relancez la commande. Un nouveau prix est créé et l'ancien archivé. La
 commande peut être relancée sans créer de doublon, et demande confirmation avec une clé de production.
 
 `tenants:purge` demande une confirmation (`--force` pour s'en passer) et conserve les comptes.
+
+## Abonnements Stripe
+
+Un client connecté choisit une offre sur `/tarifs` et paie sur la page Stripe Checkout. L'abonnement
+est enregistré à la réception du webhook, jamais au retour du navigateur. Il est visible dans
+« Mon abonnement ».
+
+Mise en place, pour chaque environnement :
+
+1. renseigner `STRIPE_SECRET_KEY` (bac à sable hors production) ;
+2. lancer `node ace migration:run`, puis `node ace stripe:sync` ;
+3. renseigner `STRIPE_WEBHOOK_SECRET` :
+   - en local, avec le secret affiché par `stripe listen` :
+
+     ```bash
+     stripe listen --events checkout.session.completed,checkout.session.async_payment_succeeded,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed --forward-to 0.0.0.0:3333/webhooks/stripe
+     ```
+
+     L'hôte doit être celui de `APP_URL`, et le relais doit tourner pendant les essais.
+
+   - en production, avec le secret de l'endpoint créé dans _Workbench → Webhooks_ : adresse
+     `https://plateforme.fr/webhooks/stripe`, format **instantané**, et les mêmes événements.
+
+Carte de test : `4242 4242 4242 4242`, date future, code à trois chiffres.
 
 ## Intégration continue
 
@@ -327,4 +352,9 @@ Les clients ne voient pas le détail des erreurs Dokploy : il est dans les journ
 - n'importe qui peut déclarer un domaine qu'il ne possède pas, et son aperçu est alors visible sur
   le domaine principal (`/<id>`) ;
 - pas de vérification de l'email ni de mot de passe oublié ;
-- pas de limitation des tentatives de connexion et d'inscription.
+- pas de limitation des tentatives de connexion et d'inscription ;
+- le nombre de sites n'est pas encore limité selon l'offre (étape 4) ;
+- pas de changement d'offre ni de résiliation depuis le site (étape 5) ;
+- les litiges et remboursements Stripe ne sont pas traités ;
+- aucune TVA n'est calculée : l'application suppose une franchise en base (mention ajoutée aux
+  factures à la création du client Stripe). En cas d'assujettissement, il faudra ajouter un taux.

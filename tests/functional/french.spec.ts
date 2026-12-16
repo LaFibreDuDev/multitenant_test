@@ -39,7 +39,7 @@ test.group('Textes en français', (group) => {
     const customer = await createCustomer()
     const site = await createSite({ host: 'a.example.com', customerId: customer.id })
 
-    for (const path of ['/sites', '/sites/new', `/sites/${site.id}`]) {
+    for (const path of ['/sites', '/sites/new', `/sites/${site.id}`, '/abonnement']) {
       const response = await client.get(path).withGuard('customer').loginAs(customer)
       response.assertStatus(200)
       assert.notMatch(visibleText(response.text()), ENGLISH, path)

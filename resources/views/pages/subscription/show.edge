@@ -1,0 +1,42 @@
+{{--
+  Abonnement du client (SubscriptionsController.show) : variables
+  `subscription` et `returning`.
+--}}
+@let(statuses = {
+  active: 'Actif',
+  trialing: 'Période d’essai',
+  past_due: 'Paiement en échec, une nouvelle tentative aura lieu'
+})
+@let(day = (date) => date.setLocale('fr').toFormat('d LLLL yyyy'))
+
+@layouts.customer({ title: 'Mon abonnement' })
+  @page({ title: 'Mon abonnement' })
+    <div class="panel">
+      @if(subscription)
+        @section({
+          title: `Offre ${subscription.plan?.name ?? 'inconnue'}`,
+          description: subscription.billingInterval === 'year' ? 'Facturation annuelle' : 'Facturation mensuelle'
+        })
+          <p>Statut : {{ statuses[subscription.status] ?? 'À régulariser' }}</p>
+          @if(subscription.endsAt)
+            <p>Se termine le {{ day(subscription.endsAt) }}.</p>
+          @elseif(subscription.currentPeriodEnd)
+            <p>Prochain renouvellement le {{ day(subscription.currentPeriodEnd) }}.</p>
+          @end
+        @end
+      @elseif(returning)
+        <p>
+          Votre paiement est en cours de confirmation. Actualisez la page dans quelques instants.
+        </p>
+      @else
+        @section({ title: 'Offre Découverte', description: 'Vous ne payez rien.' })
+          <div>
+            @link({ route: 'pricing', class: 'btn btn--primary btn--sm' })
+              Voir les offres
+            @end
+          </div>
+        @end
+      @end
+    </div>
+  @end
+@end

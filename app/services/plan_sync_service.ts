@@ -3,7 +3,7 @@ import { stripe } from '#services/stripe_service'
 import type Stripe from 'stripe'
 
 /**
- * Report des offres payantes vers Stripe : un produit par offre, un prix HT par
+ * Report des offres payantes vers Stripe : un produit par offre, un prix par
  * période. La base fait foi.
  *
  * L'identifiant du produit et la clé de recherche des prix sont déduits du

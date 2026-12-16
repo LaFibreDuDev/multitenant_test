@@ -28,7 +28,7 @@ test.group('stripe:sync', (group) => {
   })
   group.each.teardown(() => ace.ui.switchMode('normal'))
 
-  test('crée un produit et deux prix HT par offre payante', async ({ assert, cleanup }) => {
+  test('crée un produit et deux prix par offre payante', async ({ assert, cleanup }) => {
     const stripe = fakeStripe()
     cleanup(() => stripe.restore())
 

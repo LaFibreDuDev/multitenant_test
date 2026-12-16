@@ -12,7 +12,7 @@ function euros(cents: number) {
 }
 
 /**
- * Offre d'abonnement affichée sur la page des tarifs. Prix HT en centimes.
+ * Offre d'abonnement affichée sur la page des tarifs. Prix en centimes, sans TVA (franchise en base).
  */
 export default class Plan extends PlanSchema {
   @column({
