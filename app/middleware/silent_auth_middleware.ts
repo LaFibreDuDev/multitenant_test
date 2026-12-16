@@ -10,6 +10,8 @@ import type { NextFn } from '@adonisjs/core/types/http'
 export default class SilentAuthMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     await ctx.auth.check()
+    // Les vues ont aussi besoin de savoir si un client est connecté
+    await ctx.auth.use('customer').check()
 
     return next()
   }

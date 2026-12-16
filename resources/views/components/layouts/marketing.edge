@@ -21,9 +21,13 @@
         @!logo({ size: 28 })
         <div class="header__right">
           @!themeToggle()
-          @if(auth?.user)
+          @if(auth?.use('customer').isAuthenticated)
+            @link({ route: 'sites.index', class: 'btn btn--primary btn--sm' })
+              Mes sites
+            @end
+          @elseif(auth?.use('web').isAuthenticated)
             @link({ route: 'dashboard', class: 'btn btn--primary btn--sm' })
-              Dashboard
+              Tableau de bord
             @end
           @else
             @link({ route: 'session.create', class: 'btn btn--ghost btn--sm' })

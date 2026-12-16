@@ -37,7 +37,15 @@ router
         router.get('login', [controllers.Session, 'create'])
         router.post('login', [controllers.Session, 'store'])
       })
-      .use(middleware.guest())
+      .use(middleware.guest({ guards: ['customer'] }))
+
+    // Espace des clients
+    router
+      .group(() => {
+        router.get('sites', [controllers.Sites, 'index'])
+        router.post('logout', [controllers.Session, 'destroy'])
+      })
+      .use(middleware.auth({ guards: ['customer'] }))
 
     // Connexion des administrateurs, sans inscription
     router

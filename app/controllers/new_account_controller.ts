@@ -1,11 +1,9 @@
-import User from '#models/user'
+import Customer from '#models/customer'
 import { signupValidator } from '#validators/user'
 import type { HttpContext } from '@adonisjs/core/http'
 
 /**
- * NewAccountController handles user registration.
- * It provides methods for displaying the signup page and creating
- * new user accounts.
+ * Inscription des clients (guard customer).
  */
 export default class NewAccountController {
   /**
@@ -16,13 +14,13 @@ export default class NewAccountController {
   }
 
   /**
-   * Create a new user account and authenticate the user
+   * Crée le compte client et ouvre sa session
    */
   async store({ request, response, auth }: HttpContext) {
     const { fullName, email, password } = await request.validateUsing(signupValidator)
-    const user = await User.create({ fullName, email, password })
+    const customer = await Customer.create({ fullName, email, password })
 
-    await auth.use('web').login(user)
-    response.redirect().toRoute('dashboard')
+    await auth.use('customer').login(customer)
+    response.redirect().toRoute('sites.index')
   }
 }

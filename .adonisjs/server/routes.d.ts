@@ -13,6 +13,8 @@ export type ScannedRoutes = {
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
+    'sites.index': { paramsTuple?: []; params?: {} }
+    'session.destroy': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'admin_session.store': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
@@ -31,6 +33,7 @@ export type ScannedRoutes = {
     'path.contact': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
+    'sites.index': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'tenant.list': { paramsTuple?: []; params?: {} }
@@ -44,6 +47,7 @@ export type ScannedRoutes = {
     'path.contact': { paramsTuple: [ParamValue]; params: {'tenantId': ParamValue} }
     'new_account.create': { paramsTuple?: []; params?: {} }
     'session.create': { paramsTuple?: []; params?: {} }
+    'sites.index': { paramsTuple?: []; params?: {} }
     'admin_session.create': { paramsTuple?: []; params?: {} }
     'dashboard': { paramsTuple?: []; params?: {} }
     'tenant.list': { paramsTuple?: []; params?: {} }
@@ -52,6 +56,7 @@ export type ScannedRoutes = {
   POST: {
     'new_account.store': { paramsTuple?: []; params?: {} }
     'session.store': { paramsTuple?: []; params?: {} }
+    'session.destroy': { paramsTuple?: []; params?: {} }
     'admin_session.store': { paramsTuple?: []; params?: {} }
     'tenant.store': { paramsTuple?: []; params?: {} }
     'tenant.activate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

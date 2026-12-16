@@ -7,11 +7,17 @@ const email = () => vine.string().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
 
 /**
+ * Email des clients, rogné et mis en minuscules. VineJS applique les règles dans
+ * l'ordre de déclaration : la normalisation doit précéder les autres règles.
+ */
+const customerEmail = () => vine.string().trim().toLowerCase().email().maxLength(254)
+
+/**
  * Validator to use when performing self-signup
  */
 export const signupValidator = vine.create({
   fullName: vine.string().nullable(),
-  email: email().unique({ table: 'users', column: 'email' }),
+  email: customerEmail().unique({ table: 'customers', column: 'email' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
 })
@@ -21,7 +27,7 @@ export const signupValidator = vine.create({
  * during login
  */
 export const loginValidator = vine.create({
-  email: email(),
+  email: customerEmail(),
   password: vine.string(),
 })
 
