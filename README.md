@@ -3,7 +3,8 @@
 Application AdonisJS qui héberge plusieurs sites vitrines, chacun sur son propre nom de domaine, à
 partir d'une seule instance. Un client crée son compte, déclare son domaine et met son site en ligne
 sans intervention d'un administrateur. Les domaines et leurs certificats HTTPS sont créés dans
-[Dokploy](https://dokploy.com) par son API.
+[Dokploy](https://dokploy.com) par son API. La mise en ligne sur un domaine demande un abonnement,
+payé avec [Stripe](https://stripe.com).
 
 - [Contexte](#contexte)
 - [Développement local](#développement-local)
@@ -20,11 +21,11 @@ sans intervention d'un administrateur. Les domaines et leurs certificats HTTPS s
 
 ### Les acteurs
 
-| Acteur         | Table       | Connexion                          | Ce qu'il peut faire                   |
-| -------------- | ----------- | ---------------------------------- | ------------------------------------- |
-| Client         | `customers` | `/signup`, `/login`                | créer, activer et supprimer ses sites |
-| Administrateur | `users`     | `/admin/login` (pas d'inscription) | gérer tous les sites (`/tenants`)     |
-| Visiteur       | aucune      | aucune                             | consulter les sites                   |
+| Acteur         | Table       | Connexion                          | Ce qu'il peut faire               |
+| -------------- | ----------- | ---------------------------------- | --------------------------------- |
+| Client         | `customers` | `/signup`, `/login`                | gérer ses sites et son abonnement |
+| Administrateur | `users`     | `/admin/login` (pas d'inscription) | gérer tous les sites (`/tenants`) |
+| Visiteur       | aucune      | aucune                             | consulter les sites et les tarifs |
 
 Les clients et les administrateurs ont des comptes et des sessions séparés (guards `customer` et
 `web`). Toute ligne de la table `users` est un administrateur.
@@ -36,7 +37,10 @@ Le **domaine principal** est le nom d'hôte de `APP_URL`.
 | Requête                           | Réponse                                           |
 | --------------------------------- | ------------------------------------------------- |
 | `plateforme.fr/`                  | page d'accueil de la plateforme                   |
+| `plateforme.fr/tarifs`            | grille des offres                                 |
 | `plateforme.fr/sites`             | espace client                                     |
+| `plateforme.fr/abonnement`        | abonnement du client                              |
+| `plateforme.fr/webhooks/stripe`   | événements envoyés par Stripe                     |
 | `plateforme.fr/tenants`           | administration                                    |
 | `plateforme.fr/3`, `/3/contact`   | aperçu du site n° 3, même en attente d'activation |
 | `client.fr/`, `client.fr/contact` | site actif dont le domaine est `client.fr`        |
@@ -48,8 +52,8 @@ Le **domaine principal** est le nom d'hôte de `APP_URL`.
 2. Le client crée chez son registraire les deux enregistrements affichés sur la page du site :
    - `A` : `client.fr` vers l'IP du serveur (`SERVER_IP`) ;
    - `TXT` : `_site-verification.client.fr` avec son jeton personnel.
-3. « Vérifier et activer » contrôle le TXT puis le A, et crée le domaine dans Dokploy
-   (port 3333, certificat Let's Encrypt).
+3. « Vérifier et activer » contrôle que l'offre du client le permet, puis le TXT et le A, et crée
+   le domaine dans Dokploy (port 3333, certificat Let's Encrypt).
 4. Le site passe en `active` et répond sur son domaine.
 
 Un administrateur peut activer un site sans l'enregistrement TXT ; le `A` reste obligatoire.
@@ -58,12 +62,12 @@ supprime d'abord son domaine dans Dokploy.
 
 ### Technique
 
-Node.js 24, AdonisJS 7, Lucid avec SQLite (`better-sqlite3`), vues Edge, Vite, tests Japa.
+Node.js 24, AdonisJS 7, Lucid avec SQLite (`better-sqlite3`), vues Edge, Vite, Stripe, tests Japa.
 
 | Dossier               | Contenu                                                     |
 | --------------------- | ----------------------------------------------------------- |
-| `app/controllers`     | `sites` (client), `tenants` (admin), connexions             |
-| `app/services`        | logique des sites, appels Dokploy, lectures DNS             |
+| `app/controllers`     | sites, tenants, tarifs, abonnement, webhook, connexions     |
+| `app/services`        | sites et quotas, Stripe, appels Dokploy, lectures DNS       |
 | `app/middleware`      | `tenant_middleware` retrouve le site à partir de la requête |
 | `commands`            | commandes `node ace` du projet                              |
 | `database/migrations` | schéma de la base                                           |
@@ -80,11 +84,15 @@ cp .env.example .env
 node ace generate:key      # écrit APP_KEY dans .env
 node ace migration:run
 node ace admin:create      # premier administrateur
+node ace stripe:sync       # facultatif : avec une clé Stripe de test dans .env
 npm run dev                # http://localhost:3333
 ```
 
 Avec `APP_URL=http://localhost:3333`, le domaine principal est `localhost` : utilisez cette adresse,
 pas `127.0.0.1`. Les sites s'affichent en aperçu sur `http://localhost:3333/<id>`.
+
+Pour essayer les paiements, voir [Abonnements Stripe](#abonnements-stripe). Sans clé Stripe,
+l'application fonctionne, mais aucun abonnement ne peut être souscrit.
 
 L'activation d'un domaine demande un vrai Dokploy et un vrai DNS. Elle n'est pas testable en local ;
 les tests automatisés la couvrent avec de faux services.
@@ -132,6 +140,14 @@ commande peut être relancée sans créer de doublon, et demande confirmation av
 
 ## Abonnements Stripe
 
+| Offre      | Prix sans TVA    | Sites en ligne |
+| ---------- | ---------------- | -------------- |
+| Découverte | gratuit          | 0              |
+| Solo       | 9 € ou 90 €/an   | 1              |
+| Pro        | 24 € ou 240 €/an | 5              |
+
+Les offres sont en base (table `plans`), créées par les migrations.
+
 Un client connecté choisit une offre sur `/tarifs` et paie sur la page Stripe Checkout. L'abonnement
 est enregistré à la réception du webhook. Au retour du paiement, l'application le relit aussi chez
 Stripe, pour ouvrir les droits sans attendre. Il est visible dans « Mon abonnement ». Le webhook reste
@@ -147,7 +163,7 @@ abonnement » : passage à une offre supérieure (immédiat, différence débit�
 résiliation (à la fin de la période), carte, adresse et factures. La configuration du portail est
 créée par `stripe:sync` : relancer la commande après une mise à jour de l'application.
 
-Mise en place, pour chaque environnement :
+### Mise en place, pour chaque environnement
 
 1. renseigner `STRIPE_SECRET_KEY` (bac à sable hors production) ;
 2. lancer `node ace migration:run`, puis `node ace stripe:sync` ;
@@ -164,6 +180,12 @@ Mise en place, pour chaque environnement :
      `https://plateforme.fr/webhooks/stripe`, format **instantané**, et les mêmes événements.
 
 Carte de test : `4242 4242 4242 4242`, date future, code à trois chiffres.
+
+### Droits d'une clé restreinte
+
+Avec une clé `rk_…`, accordez : _Products_, _Prices_, _Customers_, _Checkout Sessions_ et _Customer
+portal_ en écriture, _Subscriptions_ en lecture. Essayez la clé dans un bac à sable avant de l'utiliser
+en production.
 
 ## Intégration continue
 
@@ -265,7 +287,12 @@ DOKPLOY_URL=https://dokploy.plateforme.fr
 DOKPLOY_API_KEY=<clé d'API Dokploy>
 DOKPLOY_APP_ID=<identifiant de l'application>
 SERVER_IP=203.0.113.10
+STRIPE_SECRET_KEY=<clé Stripe>
+STRIPE_WEBHOOK_SECRET=
 ```
+
+`STRIPE_WEBHOOK_SECRET` se remplit à l'étape 9. Pour une démonstration sans encaissement, utilisez la
+clé d'un bac à sable réservé à la production.
 
 Conservez `APP_KEY` en lieu sûr : la changer déconnecte tout le monde.
 
@@ -297,16 +324,31 @@ Puis, avec son nom :
 ```bash
 docker exec -it <conteneur> node ace migration:run --force
 docker exec -it <conteneur> node ace admin:create
+docker exec -it <conteneur> node ace stripe:sync
 ```
 
-### 9. Vérifier
+### 9. Brancher le webhook Stripe
+
+1. Dans Stripe, _Workbench → Webhooks_, créez une destination vers
+   `https://plateforme.fr/webhooks/stripe`, au format **instantané**, avec les événements :
+   `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+   `customer.subscription.created`, `customer.subscription.updated`,
+   `customer.subscription.deleted`, `invoice.paid` et `invoice.payment_failed`.
+2. Copiez son secret de signature dans `STRIPE_WEBHOOK_SECRET`, onglet _Environment_ de Dokploy.
+3. Redéployez pour que la variable soit prise en compte.
+
+Utilisez la destination et la clé du **même** bac à sable.
+
+### 10. Vérifier
 
 1. `https://plateforme.fr` affiche la page d'accueil.
 2. `https://plateforme.fr/admin/login` accepte le compte créé à l'étape 8.
 3. Sur `https://plateforme.fr/signup`, créez un compte client, puis un site avec un domaine de test
    que vous contrôlez.
-4. Créez les enregistrements `A` et `TXT` affichés, puis cliquez sur « Vérifier et activer ».
-5. Le domaine apparaît dans l'onglet _Domains_ de l'application et le site répond en HTTPS
+4. Sur `/tarifs`, abonnez ce compte à une offre (avec un bac à sable, carte `4242 4242 4242 4242`).
+   « Mon abonnement » doit l'afficher.
+5. Créez les enregistrements `A` et `TXT` affichés, puis cliquez sur « Vérifier et activer ».
+6. Le domaine apparaît dans l'onglet _Domains_ de l'application et le site répond en HTTPS
    (le certificat peut prendre quelques instants).
 
 ## Exploitation
@@ -330,6 +372,8 @@ Copiez le fichier hors du serveur. Dokploy propose aussi des sauvegardes de volu
 3. Dans Dokploy, cliquez sur **Deploy**.
 4. Si la version contient de nouvelles migrations, lancez
    `docker exec -it <conteneur> node ace migration:run --force`.
+5. Si la version touche aux offres ou aux abonnements, lancez
+   `docker exec -it <conteneur> node ace stripe:sync`.
 
 Pour revenir à une version précédente, remplacez `latest` par un tag `sha-xxxxxxx` et redéployez.
 Un changement de schéma n'est pas annulé pour autant : restaurez la sauvegarde si nécessaire.
@@ -342,17 +386,22 @@ acceptez que l'application tourne avant l'application des migrations.
 
 ## Dépannage
 
-| Symptôme                                      | Cause probable                                                  |
-| --------------------------------------------- | --------------------------------------------------------------- |
-| « Domaine inconnu » sur la plateforme         | `APP_URL` ne correspond pas au nom d'hôte utilisé (`www.`, IP…) |
-| L'application redémarre en boucle             | variable obligatoire absente, voir les journaux                 |
-| Erreur `no such table`                        | migrations non lancées (étape 8)                                |
-| Impossible de rester connecté                 | accès en HTTP : en production le cookie de session exige HTTPS  |
-| « Configuration Dokploy incomplète »          | une variable `DOKPLOY_*` ou `SERVER_IP` manque                  |
-| « Dokploy est injoignable »                   | `DOKPLOY_URL` inaccessible depuis le conteneur                  |
-| « Dokploy a refusé la requête (401) »         | clé d'API invalide                                              |
-| « Enregistrement TXT introuvable »            | TXT absent, mal nommé ou pas encore propagé                     |
-| « L'enregistrement A … ne pointe pas encore » | `A` absent, pas encore propagé, ou différent de `SERVER_IP`     |
+| Symptôme                                       | Cause probable                                                   |
+| ---------------------------------------------- | ---------------------------------------------------------------- |
+| « Domaine inconnu » sur la plateforme          | `APP_URL` ne correspond pas au nom d'hôte utilisé (`www.`, IP…)  |
+| L'application redémarre en boucle              | variable obligatoire absente, voir les journaux                  |
+| Erreur `no such table`                         | migrations non lancées (étape 8)                                 |
+| Impossible de rester connecté                  | accès en HTTP : en production le cookie de session exige HTTPS   |
+| « Configuration Dokploy incomplète »           | une variable `DOKPLOY_*` ou `SERVER_IP` manque                   |
+| « Dokploy est injoignable »                    | `DOKPLOY_URL` inaccessible depuis le conteneur                   |
+| « Dokploy a refusé la requête (401) »          | clé d'API invalide                                               |
+| « Enregistrement TXT introuvable »             | TXT absent, mal nommé ou pas encore propagé                      |
+| « L'enregistrement A … ne pointe pas encore »  | `A` absent, pas encore propagé, ou différent de `SERVER_IP`      |
+| « Le paiement est momentanément indisponible » | `STRIPE_SECRET_KEY` absente, invalide ou aux droits insuffisants |
+| « Cette offre n'est pas disponible… »          | `stripe:sync` n'a pas été lancé                                  |
+| « La gestion en ligne n'est pas disponible »   | portail non configuré : relancer `stripe:sync`                   |
+| Webhook en erreur 400 dans Stripe              | `STRIPE_WEBHOOK_SECRET` d'une autre destination                  |
+| Renouvellement ou résiliation non répercutés   | webhook absent, ou `stripe listen` arrêté en local               |
 
 Les clients ne voient pas le détail des erreurs Dokploy : il est dans les journaux de l'application.
 
